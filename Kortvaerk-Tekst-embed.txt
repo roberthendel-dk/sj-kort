@@ -1,0 +1,621 @@
+<iframe title="Kortværk" sandbox="allow-scripts allow-downloads" style="border:0;width:100%;display:block;height:1100px" srcdoc="&lt;!doctype html&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Kortværk&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;background:#f7efe3;font:14px system-ui;color:#231f20}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#231f20;padding:15px 3%;color:white}strong{font-size:22px;letter-spacing:-1px}small{color:#fcf9f4;margin-right:auto}main{display:grid;grid-template-columns:280px 1fr;max-width:1300px;margin:auto}aside{background:#fcf9f4;padding:20px}article{padding:18px;min-width:0}button,input,select,textarea{font:inherit;border:1px solid #dcd4c8;border-radius:7px;background:white;color:#231f20;padding:10px}button{cursor:pointer;font-weight:600}button:hover{background:#ffe3bf}header button{color:#231f20;background:#f58b1b;border:0}label{display:block;font-weight:600;margin:0 0 15px;font-size:13px}input:not([type=checkbox]),select,textarea{width:100%;margin-top:5px;font-weight:400;font-size:14px}input[type=checkbox]{accent-color:#f58b1b}p{line-height:1.55;font-size:13px;color:#363330}#paper{background:white;box-shadow:0 3px 20px #231f2012;cursor:crosshair;touch-action:none}svg{display:block}nav,footer{justify-content:space-between}nav{margin-bottom:13px}dialog{border:none;border-radius:12px;width:min(540px,95%);color:inherit}dialog::backdrop{background:#231f2099}textarea{height:160px;margin-bottom:12px;font:12px monospace}hr{border:none;border-top:1px solid #dcd4c8;margin:18px 0}#status{font-size:12px;color:#363330}@media(max-width:730px){main{display:flex;flex-direction:column}article{order:-1;padding:10px}header button,button{font-size:12px;padding:8px}nav{font-size:12px}aside{padding:14px}}
+.typography{border-bottom:1px solid #dcd4c8;padding:12px 0}.typography:last-of-type{margin-bottom:16px}.typography label{margin:0}.typography div label{margin-top:10px;font-weight:400}.typography output{float:right;font-weight:650}.typography input[type=range]{cursor:pointer}.typography input:disabled{background:#f8f2e8}[hidden]{display:none!important}aside small{color:#655e54;display:block;line-height:1.45}h3{margin:0 0 12px}.pair{display:flex;gap:8px}.pair label{min-width:0}input[type=range]{accent-color:#c66108;padding:0}button:disabled{opacity:.48}article{align-self:start;position:sticky;top:0}#paper{margin:auto;max-width:min(100%,76vh)}#warn{color:#8f4006}footer{margin:10px 0;justify-content:start}aside{padding:16px}article footer button{font-size:13px;padding:8px}#controls{padding-left:12px;border-left:3px solid #f58b1b}a{color:inherit}@media(max-width:730px){article{position:static}main{display:flex}}@media print{header,aside,nav,footer{display:none}main,article{display:block;padding:0}#paper{max-width:none!important;box-shadow:none}}#streetUI button{margin:5px 0;width:100%}#getdb,#saveDb,#findStreet{background:#231f20;color:white}#matches{max-height:206px;overflow:auto}#matches button{text-align:left;margin:1px 0;padding:7px}#starter{background:#f8f2e8;padding:10px;border-radius:8px}#streetTools{margin:12px 0}#streetUI details{margin-top:12px}#paper{width:100%}#preview{width:100%}#testDialog{width:min(720px,94vw)}input[type=&quot;range&quot;]{cursor:pointer}&lt;/style&gt;
+&lt;header&gt;&lt;strong&gt;◈ Kortværk&lt;/strong&gt;&lt;small&gt;● Lokal søgning&lt;/small&gt;&lt;button id=&quot;try&quot;&gt;Prøv læserkort&lt;/button&gt;&lt;button id=&quot;export&quot;&gt;Kopiér embed-kode&lt;/button&gt;&lt;/header&gt;
+&lt;main&gt;&lt;aside&gt;&lt;div id=&quot;streetUI&quot;&gt;&lt;h3&gt;Find vej, adresse eller rute&lt;/h3&gt;
+&lt;label&gt;Kommune&lt;select id=&quot;district&quot;&gt;&lt;option value=&quot;&quot;&gt;Alle fem kommuner&lt;/option&gt;&lt;option&gt;Slagelse&lt;/option&gt;&lt;option&gt;Sorø&lt;/option&gt;&lt;option&gt;Næstved&lt;/option&gt;&lt;option&gt;Faxe&lt;/option&gt;&lt;option&gt;Vordingborg&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;input id=&quot;streetSearch&quot; autocomplete=&quot;off&quot; placeholder=&quot;Vej og nr., rute eller koordinater&quot; aria-label=&quot;Adresse, postnummer, rute eller koordinater&quot;&gt;&lt;small&gt;Prøv vejnavn og husnummer med evt. bogstav, 4700, E47 eller Rute 22. Du kan også indsætte koordinater fra Maps.&lt;/small&gt;
+&lt;button id=&quot;findStreet&quot;&gt;Søg&lt;/button&gt;&lt;div id=&quot;matches&quot;&gt;&lt;/div&gt;&lt;p id=&quot;searchMsg&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+&lt;div id=&quot;starter&quot;&gt;&lt;small id=&quot;dbstatus&quot;&gt;Hent veje og adresser én gang fra OpenStreetMap via Overpass. Kun kommunenavne og faste datafiltre sendes. Gem derefter din offlineversion.&lt;/small&gt;
+&lt;button id=&quot;getdb&quot;&gt;Hent veje og adresser&lt;/button&gt;&lt;button id=&quot;saveDb&quot; hidden&gt;Gem offlineversion&lt;/button&gt;&lt;/div&gt;
+&lt;small&gt;© OpenStreetMap-bidragydere · ODbL 1.0. Der kan mangle adresser og veje. Kontrollér placeringen før brug.&lt;/small&gt;
+&lt;div id=&quot;streetTools&quot; hidden&gt;&lt;label&gt;Visning i artiklen&lt;select id=&quot;privacy&quot;&gt;&lt;option&gt;Omtrentlig placering&lt;/option&gt;&lt;option&gt;Kun vej&lt;/option&gt;&lt;option&gt;Præcis placering&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;small id=&quot;protect&quot;&gt;Kortet udelader punktet og tegninger og bruger automatiske tekster. Tjek selv teksten i den sorte boks. Vælg Præcis placering for at redigere dem. Kun vej kræver et kendt vejforløb, ellers viser kortet et felt. Projektfilen indeholder den præcise placering.&lt;/small&gt;&lt;label&gt;&lt;input id=&quot;high&quot; type=&quot;checkbox&quot;&gt; Fremhæv valgt vej&lt;/label&gt;&lt;label&gt;Udsnittets bredde i meter&lt;input id=&quot;span&quot; type=&quot;range&quot; min=&quot;400&quot; max=&quot;180000&quot; step=&quot;50&quot;&gt;&lt;/label&gt;
+&lt;button id=&quot;overviewBtn&quot;&gt;Tilbage til kommunekort&lt;/button&gt;
+&lt;small&gt;Samme vejnavn kan forekomme flere steder. Tjek vejforløbet før publicering.&lt;/small&gt;&lt;/div&gt;
+&lt;details&gt;&lt;summary&gt;Brug Google Maps&lt;/summary&gt;&lt;p&gt;Kopiér koordinaterne med et højreklik på stedet. Indsæt dem i søgefeltet. Ved en lang URL bruger kortet først et sted markeret med !3d og !4d, dernæst et koordinatpar eller kortets centrum efter @. Korte delingslinks understøttes ikke.&lt;/p&gt;&lt;/details&gt;&lt;/div&gt;&lt;hr&gt;
+&lt;h3&gt;Hovedkort&lt;/h3&gt;
+&lt;label&gt;Vis område&lt;select id=&quot;area&quot;&gt;&lt;option&gt;Alle fem kommuner&lt;/option&gt;&lt;option&gt;Slagelse&lt;/option&gt;&lt;option&gt;Sorø&lt;/option&gt;&lt;option&gt;Næstved&lt;/option&gt;&lt;option&gt;Faxe&lt;/option&gt;&lt;option&gt;Vordingborg&lt;/option&gt;&lt;option&gt;Fjordby · demo&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;div id=&quot;geoUI&quot;&gt;
+&lt;label&gt;Zoom omkring kortets centrum&lt;input type=&quot;range&quot; id=&quot;zoom&quot; min=&quot;1&quot; max=&quot;3&quot; step=&quot;0.05&quot;&gt;&lt;/label&gt;
+&lt;div class=&quot;pair&quot;&gt;&lt;label&gt;Breddegrad&lt;input id=&quot;lat&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;&lt;label&gt;Længdegrad&lt;input id=&quot;lon&quot; inputmode=&quot;decimal&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;button id=&quot;locate&quot;&gt;Placér fra koordinater&lt;/button&gt;
+&lt;p id=&quot;readout&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+&lt;small&gt;Oversigtskort fra 2014. Vejkort kræver det indbyggede eller hentede vejnet. Kontrollér placeringer tæt på grænser og kyster.&lt;/small&gt;
+&lt;hr&gt;&lt;h3&gt;Miniaturekort&lt;/h3&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;mini&quot;&gt; Vis miniaturekort&lt;/label&gt;
+&lt;div id=&quot;controls&quot; hidden&gt;
+&lt;label&gt;Geografisk udsnit&lt;select id=&quot;extent&quot;&gt;&lt;option&gt;Alle fem kommuner&lt;/option&gt;&lt;option&gt;Aktuel kommune&lt;/option&gt;&lt;option&gt;Selvvalgt udsnit&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;div id=&quot;custom&quot; hidden&gt;&lt;label&gt;Midtpunkt&lt;select id=&quot;center&quot;&gt;&lt;option&gt;Slagelse&lt;/option&gt;&lt;option&gt;Sorø&lt;/option&gt;&lt;option&gt;Næstved&lt;/option&gt;&lt;option&gt;Faxe&lt;/option&gt;&lt;option&gt;Vordingborg&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;Zoom&lt;input type=&quot;range&quot; id=&quot;detail&quot; min=&quot;0.35&quot; max=&quot;3&quot; step=&quot;.05&quot;&gt;&lt;/label&gt;&lt;small&gt;Træk med Skift nede for at forskyde udsnittet.&lt;/small&gt;&lt;footer&gt;&lt;button id=&quot;west&quot;&gt;←&lt;/button&gt;&lt;button id=&quot;north&quot;&gt;↑&lt;/button&gt;&lt;button id=&quot;south&quot;&gt;↓&lt;/button&gt;&lt;button id=&quot;east&quot;&gt;→&lt;/button&gt;&lt;/footer&gt;&lt;/div&gt;
+&lt;label&gt;Placering&lt;select id=&quot;pos&quot;&gt;&lt;option&gt;Øverst til højre&lt;/option&gt;&lt;option&gt;Øverst til venstre&lt;/option&gt;&lt;option&gt;Nederst til højre&lt;/option&gt;&lt;option&gt;Nederst til venstre&lt;/option&gt;&lt;option&gt;Fri placering&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;Størrelse&lt;select id=&quot;size&quot;&gt;&lt;option&gt;Lille&lt;/option&gt;&lt;option&gt;Mellem&lt;/option&gt;&lt;option&gt;Stor&lt;/option&gt;&lt;option&gt;Manuel&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label id=&quot;manual&quot;&gt;Bredde i procent&lt;input id=&quot;pct&quot; type=&quot;range&quot; min=&quot;18&quot; max=&quot;45&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Markering&lt;select id=&quot;kind&quot;&gt;&lt;option&gt;Cirkel&lt;/option&gt;&lt;option&gt;Firkant&lt;/option&gt;&lt;option&gt;Positionsmarkør&lt;/option&gt;&lt;option&gt;Fremhævet kommune&lt;/option&gt;&lt;option&gt;Hovedkortets udsnit&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;Markørstørrelse&lt;input id=&quot;radius&quot; type=&quot;range&quot; min=&quot;5&quot; max=&quot;17&quot;&gt;&lt;/label&gt;
+&lt;label&gt;&lt;input id=&quot;frame&quot; type=&quot;checkbox&quot;&gt; Vis ramme&lt;/label&gt;
+&lt;label&gt;&lt;input id=&quot;places&quot; type=&quot;checkbox&quot;&gt; Vis kommunenavne&lt;/label&gt;
+&lt;label&gt;&lt;input id=&quot;tint&quot; type=&quot;checkbox&quot;&gt; Fremhæv aktuel kommune&lt;/label&gt;
+&lt;label&gt;&lt;input id=&quot;hide&quot; type=&quot;checkbox&quot;&gt; Skjul på mobil op til 480 px&lt;/label&gt;
+&lt;button id=&quot;home&quot;&gt;Nulstil placering&lt;/button&gt;
+&lt;p id=&quot;warn&quot; role=&quot;status&quot;&gt;&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div id=&quot;fake&quot; hidden&gt;&lt;p&gt;Fjordby er fiktiv og har ingen geografiske koordinater. Miniaturekort er derfor slået fra.&lt;/p&gt;
+&lt;label&gt;Fremhæv vej&lt;select id=&quot;road&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;&lt;hr&gt;&lt;footer&gt;&lt;button id=&quot;trace&quot;&gt;Tegn strækning&lt;/button&gt;&lt;/footer&gt;&lt;p id=&quot;help&quot;&gt;Klik langs en strækning for at tegne.&lt;/p&gt;&lt;hr&gt;&lt;h3&gt;Tekst over kortet&lt;/h3&gt;&lt;section class=&quot;typography&quot;&gt;&lt;label&gt;&lt;input id=&quot;showBadge&quot; type=&quot;checkbox&quot;&gt; Vis sort boks&lt;/label&gt;
+ &lt;div id=&quot;badgeOptions&quot;&gt;&lt;input aria-label=&quot;Tekst i den sorte boks&quot; placeholder=&quot;Tekst i den sorte boks&quot; id=&quot;badge&quot; maxlength=&quot;32&quot;&gt;
+ &lt;label&gt;Tekststørrelse &lt;output id=&quot;badgeValue&quot; for=&quot;badgeSize&quot;&gt;&lt;/output&gt;&lt;input type=&quot;range&quot; min=&quot;16&quot; max=&quot;56&quot; step=&quot;1&quot; id=&quot;badgeSize&quot; aria-label=&quot;Tekststørrelse for sort boks&quot;&gt;&lt;/label&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;typography&quot;&gt;&lt;label&gt;&lt;input id=&quot;showTitle&quot; type=&quot;checkbox&quot;&gt; Vis overskrift&lt;/label&gt;
+ &lt;div id=&quot;titleOptions&quot;&gt;&lt;input aria-label=&quot;Overskrift&quot; placeholder=&quot;Overskrift&quot; id=&quot;title&quot; maxlength=&quot;64&quot;&gt;
+ &lt;label&gt;Tekststørrelse &lt;output id=&quot;titleValue&quot; for=&quot;titleSize&quot;&gt;&lt;/output&gt;&lt;input type=&quot;range&quot; min=&quot;24&quot; max=&quot;100&quot; step=&quot;1&quot; id=&quot;titleSize&quot; aria-label=&quot;Tekststørrelse for overskrift&quot;&gt;&lt;/label&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;typography&quot;&gt;&lt;label&gt;&lt;input id=&quot;showLegend&quot; type=&quot;checkbox&quot;&gt; Vis forklaring&lt;/label&gt;
+ &lt;div id=&quot;legendOptions&quot;&gt;&lt;input aria-label=&quot;Forklaring&quot; placeholder=&quot;Forklaring&quot; id=&quot;legend&quot; maxlength=&quot;95&quot;&gt;
+ &lt;label&gt;Tekststørrelse &lt;output id=&quot;legendValue&quot; for=&quot;legendSize&quot;&gt;&lt;/output&gt;&lt;input type=&quot;range&quot; min=&quot;16&quot; max=&quot;72&quot; step=&quot;1&quot; id=&quot;legendSize&quot; aria-label=&quot;Tekststørrelse for forklaring&quot;&gt;&lt;/label&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;label&gt;Tekst ved markør&lt;input id=&quot;tag&quot; maxlength=&quot;50&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Symbol&lt;select id=&quot;icon&quot;&gt;&lt;option&gt;Bil&lt;/option&gt;&lt;option&gt;Punkt&lt;/option&gt;&lt;option&gt;Advarsel&lt;/option&gt;&lt;option&gt;Ingen&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;Farve&lt;select id=&quot;color&quot;&gt;&lt;option value=&quot;#f58b1b&quot;&gt;Orange&lt;/option&gt;&lt;option value=&quot;#0064af&quot;&gt;Blå&lt;/option&gt;&lt;option value=&quot;#007365&quot;&gt;Grøn&lt;/option&gt;&lt;option value=&quot;#7745b4&quot;&gt;Lilla&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;&lt;input id=&quot;names&quot; type=&quot;checkbox&quot;&gt; Vis navne&lt;/label&gt;
+&lt;label&gt;Forbehold&lt;input id=&quot;note&quot; maxlength=&quot;80&quot;&gt;&lt;/label&gt;
+&lt;hr&gt;&lt;h3&gt;Interaktivt læserkort&lt;/h3&gt;&lt;label&gt;&lt;input id=&quot;guide&quot; type=&quot;checkbox&quot; checked&gt; Vis vejledning under læserkortet&lt;/label&gt;&lt;small&gt;“Tryk på kortet for at se et navn. Zoom ind for at flytte kortet.”&lt;/small&gt;&lt;hr&gt;&lt;details&gt;&lt;summary&gt;Kilder og præcision&lt;/summary&gt;&lt;p&gt;Vejudtræk fra © OpenStreetMap-bidragydere, &lt;a href=&quot;https://www.openstreetmap.org/copyright&quot; target=&quot;_blank&quot;&gt;ODbL 1.0&lt;/a&gt;. Vejdatabasen følger samme licens. Udsnit indeholder alle navngivne highway-linjer og udvalgte øvrige vejklasser fra Overpass i hver kommune. En vej over en grænse kan optræde i begge områder. Navne og geografisk dækning afhænger af OSM. Husnumre kræver både addr:street og addr:housenumber. For bygninger bruger kortet midten af deres omsluttende rektangel. Rutenumre kommer fra vejstykkernes ref. Postnumre viser et udsnit omkring de registrerede adresser. Søgefeltet sender aldrig søgeteksten til en server.&lt;/p&gt;&lt;p&gt;Indeholder data fra Geodatastyrelsen og danske kommuner, DAGI/FOT 13.02.2014, via Neogeografen/dagi. 1:500.000. Kun de fem kommuner er tegnet. Grå baggrund omfatter både vand og udeladte områder.&lt;/p&gt;&lt;p&gt;Geografiske koordinater i grader. Lokal retvinklet projektion med 63,6 km pr. længdegrad og 111,32 km pr. breddegrad. Kommunegrænserne er afrundet til 10 m og veje og adresser til 1 m. Det angiver ikke den faktiske nøjagtighed. Grænserne er generaliserede og historiske. Kommunenavne angiver områder, ikke bymidter.&lt;/p&gt;&lt;p&gt;&lt;a target=&quot;_blank&quot; rel=&quot;noopener&quot; href=&quot;https://dataforsyningen.dk/asset/PDF/rettigheder_vilkaar/Vilk%C3%A5r%20for%20brug%20af%20data%20fra%20GST.pdf&quot;&gt;Vilkår for frie geodata&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Gem projekt opretter en selvstændig HTML-fil, som du kan åbne igen og redigere. PDF er et RGB-billede i 18 cm bredde.&lt;/p&gt;&lt;/details&gt;&lt;hr&gt;&lt;button id=&quot;reset&quot;&gt;Nulstil kort&lt;/button&gt;&lt;/aside&gt;
+&lt;article&gt;&lt;nav&gt;&lt;b id=&quot;caption&quot;&gt;Syd- og Vestsjælland&lt;/b&gt;&lt;span id=&quot;status&quot;&gt;Klik på kortet for at placere markøren&lt;/span&gt;&lt;/nav&gt;&lt;nav&gt;&lt;button id=&quot;undo&quot;&gt;↶ Fortryd&lt;/button&gt;&lt;button id=&quot;redo&quot;&gt;↷ Gentag&lt;/button&gt;&lt;button id=&quot;mobile&quot;&gt;Vis mobil&lt;/button&gt;&lt;/nav&gt;&lt;div id=&quot;paper&quot;&gt;&lt;/div&gt;
+&lt;footer&gt;&lt;p&gt;Træk i navne, tekstboks eller miniaturekort.&lt;/p&gt;&lt;div&gt;&lt;button id=&quot;project&quot;&gt;Gem privat projekt&lt;/button&gt; &lt;button id=&quot;html&quot;&gt;HTML&lt;/button&gt; &lt;button id=&quot;pdf&quot;&gt;PDF&lt;/button&gt; &lt;button id=&quot;svg&quot;&gt;Gem SVG&lt;/button&gt; &lt;button id=&quot;png&quot;&gt;Gem PNG&lt;/button&gt;&lt;/div&gt;&lt;/footer&gt;&lt;/article&gt;&lt;/main&gt;
+&lt;dialog id=&quot;testDialog&quot;&gt;&lt;footer&gt;&lt;button id=&quot;finish&quot;&gt;Luk&lt;/button&gt;&lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;guidePreview&quot;&gt; Vis vejledning&lt;/label&gt;&lt;button id=&quot;downloadReader&quot;&gt;Gem læserkort&lt;/button&gt;&lt;/footer&gt;&lt;div id=&quot;preview&quot;&gt;&lt;/div&gt;&lt;/dialog&gt;&lt;dialog id=&quot;modal&quot;&gt;&lt;b&gt;Indsæt på en anden side&lt;/b&gt;&lt;select id=&quot;format&quot;&gt;&lt;option&gt;Færdig grafik · ren SVG&lt;/option&gt;&lt;option&gt;Færdig grafik · iframe&lt;/option&gt;&lt;option&gt;Privat editor · alle projektdata&lt;/option&gt;&lt;option selected&gt;Interaktivt kort til læserne&lt;/option&gt;&lt;/select&gt;&lt;p id=&quot;info&quot;&gt;&lt;/p&gt;&lt;textarea id=&quot;code&quot; readonly&gt;&lt;/textarea&gt;&lt;footer&gt;&lt;button id=&quot;close&quot;&gt;Luk&lt;/button&gt;&lt;button id=&quot;copy&quot;&gt;Kopiér kode&lt;/button&gt;&lt;/footer&gt;&lt;/dialog&gt;
+&lt;script&gt;
+'use strict';
+const $=id=&gt;document.getElementById(id),raw='&lt;!doctype html&gt;'+document.documentElement.outerHTML;
+const esc=t=&gt;String(t).replaceAll('&amp;','&amp;amp;').replaceAll('&lt;','&amp;lt;').replaceAll('&gt;','&amp;gt;').replaceAll('&quot;','&amp;quot;');
+const roads=[
+['Brogade','M0 794L246 690 455 622 670 572 884 536 1090 499 1340 432',544,563],
+['Parkvej','M144 0L212 224 279 434 367 650 444 848 535 1070',269,387],
+['Stationsvej','M0 388L210 339 372 281 511 264 728 244 942 200 1077 140 1190 0',608,218],
+['Engstien','M18 943L268 830 416 780 609 727 816 689 956 644 1130 596 1340 560',720,746],
+['Møllevej','M715 0L728 244 750 395 781 552 816 689 900 825 1040 1070',823,356],
+['Havnevej','M1013 0L942 200 985 338 1032 510 1084 609 1120 754 1197 902 1340 966',1128,687]];
+const minor='M0 138L180 107 341 69 555 43 715 28 M0 246L212 224 376 186 580 145 720 131 M65 0L110 225 145 353 M302 0L372 281 401 389 455 622 503 757 M477 0L511 264 565 477 609 586 660 717 M587 0L646 254 676 408 702 566 M848 0L831 223 858 368 884 536 919 654 M279 434L401 389 537 363 662 348 742 329 843 304 964 268 M35 380L88 563 156 730 M0 493L252 363 M0 624L111 603 316 527 430 492 565 477 676 464 761 450 872 428 1005 402 M219 711L138 536 91 367 M257 692L299 818 393 1070 M0 882L174 802 268 767 398 724 479 697 627 656 799 628 M0 1034L221 920 441 848 638 788 843 735 M612 1070L503 757 M730 1070L654 865 609 727 M816 1070L740 888 692 712 M934 1070L854 906 772 696 M427 1031L590 968 692 948 879 897 1027 817 M473 918L647 872 812 839 991 755 1115 738 M940 200L1163 256 1340 243 M1077 140L1248 197 1340 170 M1130 596L1214 716 1266 842 1340 864 M1164 840L1324 759 M29 771L59 870 89 911 166 1070 M181 870L267 1070 M72 1005L153 976 335 922 M938 640L1021 819 1135 1045 M1151 0L1134 65 1340 113 M388 332L523 314 M183 454L233 568 M43 186L268 143 M310 432L368 568 440 551 M1020 318L1150 297 M1064 656L997 682 1013 723 M560 567L531 507 456 530 M724 797L801 768 M602 338L618 422 688 409 M531 101L556 197 630 178';
+const landscape='&lt;path fill=&quot;#eae1cf&quot; d=&quot;M383 289L502 273 522 353 409 378Z M32 949L259 842 281 889 55 993Z M738 10L837 10 820 210 740 227Z M920 832L1057 780 1118 900 1004 976Z&quot;/&gt;&lt;path fill=&quot;#d9d8d4&quot; d=&quot;M1340 280Q1228 298 1194 350T1123 413L1099 460 1140 540 1229 523 1270 602 1340 617Z M1110 436Q1025 389 916 479T746 555Q656 555 608 653T408 883Q331 929 315 1070H350Q356 961 432 907T636 666Q683 586 748 585T940 499Q1022 424 1110 470Z&quot;/&gt;';
+const map={&quot;Slagelse&quot;:[[[1012,9220],[1014,9220],[1021,9217],[1015,9222],[1014,9226],[1013,9230],[1014,9230],[1017,9231],[1017,9230],[1024,9232],[1029,9233],[1030,9235],[1032,9237],[1039,9236],[1052,9233],[1105,9195],[1131,9171],[1138,9166],[1127,9211],[1126,9232],[1129,9245],[1139,9255],[1142,9267],[1142,9275],[1142,9276],[1131,9290],[1089,9322],[1079,9323],[1066,9332],[1036,9369],[988,9478],[971,9549],[960,9573],[957,9573],[952,9560],[923,9517],[908,9499],[908,9470],[905,9439],[898,9418],[897,9414],[895,9412],[894,9407],[864,9365],[848,9352],[852,9349],[877,9336],[916,9309],[966,9253],[994,9235],[998,9231],[1002,9228],[1010,9217],[1012,9220]],[[-348,7516],[-351,7511],[-349,7505],[-316,7482],[-306,7470],[-272,7450],[-247,7425],[-231,7397],[-196,7374],[-175,7351],[-150,7350],[-125,7344],[-81,7323],[-70,7327],[-66,7336],[-70,7346],[-137,7387],[-151,7402],[-150,7403],[-151,7404],[-150,7404],[-149,7405],[-148,7406],[-55,7381],[-48,7385],[-48,7392],[-51,7395],[-54,7397],[-147,7418],[-175,7429],[-188,7439],[-192,7441],[-190,7441],[-192,7442],[-172,7446],[-152,7442],[-170,7449],[-207,7467],[-215,7469],[-241,7474],[-279,7480],[-289,7481],[-293,7483],[-341,7516],[-342,7516],[-348,7516]],[[1268,6877],[1284,6872],[1285,6872],[1311,6844],[1342,6799],[1360,6764],[1360,6763],[1368,6718],[1368,6705],[1367,6687],[1357,6645],[1349,6635],[1332,6618],[1324,6604],[1304,6581],[1283,6530],[1272,6517],[1248,6497],[1242,6481],[1240,6476],[1243,6436],[1251,6404],[1254,6390],[1284,6303],[1295,6252],[1300,6198],[1300,6190],[1299,6169],[1292,6124],[1282,6093],[1278,6082],[1277,6080],[1275,6077],[1267,6059],[1248,6030],[1233,6016],[1224,6011],[1213,5981],[1360,5986],[1412,5936],[1459,5945],[1559,5847],[1717,5991],[1835,5985],[1840,5916],[1940,5937],[1966,5920],[1962,5859],[2080,5810],[2150,5933],[2159,6031],[2209,5995],[2264,6026],[2347,5994],[2348,5968],[2424,5908],[2443,5851],[2522,5819],[2543,5736],[2549,5659],[2686,5612],[2784,5566],[2825,5465],[2980,5498],[3036,5538],[3000,5577],[3061,5625],[3088,5663],[3077,5729],[3043,5715],[2935,5795],[2961,5846],[3038,5868],[3000,5920],[3071,5929],[3089,5974],[3184,6019],[3156,6099],[3217,6097],[3238,6165],[3269,6284],[3198,6432],[3205,6541],[3270,6541],[3217,6618],[3250,6673],[3085,6666],[3052,6700],[3024,6734],[3034,6770],[3103,6775],[3125,6893],[3210,6962],[3206,7019],[3277,7030],[3317,7082],[3314,7122],[3260,7157],[3243,7268],[3177,7272],[3113,7325],[3134,7370],[3036,7393],[2928,7553],[2954,7689],[2875,7721],[2831,7797],[2768,7826],[2770,7867],[2816,7853],[2807,7900],[2861,7899],[2862,7932],[2931,7902],[2994,7929],[3002,8116],[3042,8223],[3127,8272],[3088,8346],[3144,8546],[3120,8606],[3128,8680],[3232,8685],[3239,8882],[3290,8886],[3284,8929],[3284,8929],[3219,8910],[3205,8909],[3201,8907],[3198,8908],[3191,8908],[3163,8916],[3134,8932],[3126,8914],[3127,8882],[3111,8854],[3107,8852],[3106,8850],[3099,8848],[3084,8840],[3036,8828],[3012,8837],[3002,8851],[2978,8856],[2971,8854],[2965,8839],[2966,8830],[2972,8817],[2980,8812],[2979,8800],[2977,8798],[2977,8796],[2974,8794],[2962,8776],[2944,8761],[2934,8755],[2924,8757],[2920,8753],[2905,8722],[2895,8718],[2888,8726],[2870,8744],[2849,8753],[2833,8752],[2820,8741],[2810,8733],[2802,8708],[2789,8700],[2789,8700],[2757,8689],[2747,8689],[2736,8693],[2731,8698],[2729,8707],[2723,8731],[2709,8745],[2695,8790],[2682,8797],[2675,8810],[2673,8822],[2668,8827],[2638,8835],[2655,8873],[2702,8864],[2708,8851],[2706,8841],[2718,8833],[2734,8840],[2740,8842],[2757,8850],[2767,8837],[2774,8834],[2791,8836],[2798,8842],[2800,8855],[2806,8858],[2819,8856],[2826,8852],[2831,8855],[2853,8867],[2862,8880],[2850,8885],[2850,8892],[2850,8904],[2845,8918],[2851,8930],[2853,8932],[2854,8933],[2875,8938],[2894,8947],[2890,8986],[2913,9000],[2915,9005],[2901,9036],[2912,9033],[2922,9030],[2959,9011],[2986,8995],[2990,8999],[2987,9001],[2960,9030],[2917,9044],[2864,9053],[2842,9048],[2825,9052],[2801,9060],[2762,9064],[2684,9038],[2571,9011],[2538,9010],[2474,9030],[2444,9030],[2443,9030],[2461,9023],[2479,8999],[2491,8970],[2512,8948],[2519,8948],[2534,8961],[2537,8974],[2536,8980],[2548,8992],[2563,8995],[2566,8989],[2565,8980],[2565,8974],[2573,8969],[2620,8988],[2636,9009],[2652,9013],[2651,9025],[2678,9033],[2681,9024],[2684,9016],[2675,9001],[2648,8993],[2651,8939],[2641,8908],[2642,8882],[2646,8878],[2626,8835],[2605,8842],[2586,8831],[2562,8831],[2545,8815],[2526,8806],[2517,8817],[2516,8827],[2509,8836],[2509,8836],[2489,8847],[2461,8850],[2454,8854],[2438,8870],[2419,8907],[2408,8918],[2344,8929],[2326,8923],[2299,8900],[2270,8855],[2249,8807],[2241,8798],[2241,8798],[2229,8797],[2211,8815],[2197,8825],[2173,8840],[2173,8840],[2168,8851],[2170,8864],[2174,8881],[2174,8884],[2173,8887],[2156,8903],[2143,8904],[2122,8866],[2110,8850],[2109,8848],[2102,8800],[2080,8801],[2076,8799],[2068,8796],[2057,8789],[2031,8787],[2023,8791],[2013,8802],[2006,8812],[2006,8819],[2009,8821],[2018,8816],[2018,8824],[2006,8840],[2006,8859],[2006,8860],[2001,8872],[1988,8872],[1983,8902],[1985,8913],[1991,8915],[1998,8931],[2012,8954],[2027,8958],[2050,8963],[2074,8947],[2079,8965],[2102,8958],[2108,8970],[2129,8959],[2161,8969],[2188,8978],[2211,8983],[2243,8991],[2247,8971],[2267,9003],[2274,9027],[2302,9035],[2351,9046],[2402,9044],[2406,9033],[2412,9031],[2413,9049],[2399,9055],[2363,9055],[2356,9056],[2329,9050],[2284,9041],[2278,9038],[2274,9036],[2265,9030],[2259,9025],[2257,9020],[2250,9002],[2249,9001],[2176,8988],[2130,8990],[2098,8983],[2046,8973],[1971,8964],[1938,8970],[1902,8985],[1879,8987],[1835,8949],[1833,8940],[1808,8912],[1797,8906],[1796,8904],[1794,8904],[1790,8901],[1770,8896],[1737,8897],[1723,8902],[1695,8903],[1673,8900],[1651,8898],[1650,8897],[1650,8897],[1638,8891],[1624,8877],[1620,8874],[1604,8865],[1600,8861],[1610,8842],[1606,8833],[1604,8834],[1583,8848],[1553,8817],[1560,8806],[1560,8806],[1584,8810],[1592,8809],[1593,8808],[1592,8805],[1591,8804],[1588,8802],[1579,8789],[1562,8771],[1555,8766],[1547,8758],[1514,8713],[1510,8699],[1510,8682],[1516,8675],[1533,8668],[1554,8663],[1564,8664],[1571,8664],[1587,8662],[1596,8656],[1599,8653],[1590,8635],[1571,8619],[1555,8579],[1547,8563],[1523,8516],[1497,8471],[1497,8469],[1489,8448],[1487,8417],[1491,8406],[1496,8396],[1502,8391],[1523,8390],[1542,8405],[1546,8408],[1563,8410],[1574,8415],[1569,8422],[1560,8435],[1559,8437],[1564,8449],[1569,8453],[1571,8454],[1613,8466],[1631,8459],[1653,8464],[1663,8468],[1662,8476],[1674,8487],[1689,8491],[1697,8491],[1713,8479],[1720,8481],[1722,8481],[1724,8489],[1730,8497],[1742,8496],[1744,8502],[1739,8512],[1752,8523],[1775,8518],[1787,8506],[1789,8505],[1789,8503],[1784,8485],[1785,8469],[1793,8438],[1797,8428],[1805,8407],[1837,8378],[1837,8378],[1840,8337],[1836,8333],[1839,8330],[1846,8320],[1854,8313],[1860,8291],[1896,8285],[1907,8268],[1909,8257],[1917,8219],[1948,8160],[1949,8155],[1951,8143],[1952,8112],[1945,8090],[1946,8068],[1941,8063],[1930,8063],[1923,8055],[1924,8047],[1919,8024],[1901,8019],[1895,8020],[1888,8027],[1875,8040],[1864,8038],[1854,8041],[1839,8071],[1827,8085],[1824,8097],[1827,8105],[1826,8125],[1818,8153],[1815,8180],[1817,8209],[1814,8219],[1811,8229],[1813,8254],[1806,8263],[1805,8272],[1806,8272],[1806,8274],[1828,8278],[1850,8288],[1857,8290],[1857,8293],[1853,8308],[1847,8310],[1837,8317],[1810,8320],[1802,8324],[1801,8325],[1788,8338],[1776,8353],[1759,8374],[1741,8382],[1724,8409],[1715,8460],[1712,8464],[1700,8468],[1698,8474],[1690,8470],[1677,8449],[1673,8446],[1667,8424],[1654,8409],[1643,8384],[1642,8383],[1617,8369],[1605,8368],[1604,8367],[1574,8379],[1569,8391],[1557,8385],[1550,8367],[1549,8367],[1520,8352],[1533,8333],[1552,8291],[1560,8237],[1558,8205],[1558,8205],[1545,8162],[1508,8090],[1511,8029],[1509,8009],[1509,8001],[1507,7996],[1505,7972],[1494,7945],[1487,7935],[1475,7927],[1458,7909],[1436,7891],[1396,7871],[1387,7870],[1338,7852],[1300,7813],[1273,7795],[1273,7795],[1203,7762],[1148,7731],[1147,7731],[1147,7731],[1123,7733],[1110,7726],[1056,7671],[1002,7607],[984,7583],[958,7563],[952,7560],[943,7561],[926,7549],[892,7534],[864,7518],[841,7510],[836,7511],[828,7501],[838,7489],[843,7484],[843,7478],[839,7469],[808,7470],[820,7459],[822,7458],[822,7459],[831,7455],[824,7434],[821,7429],[826,7424],[832,7433],[861,7420],[857,7411],[862,7403],[871,7404],[877,7417],[876,7427],[880,7438],[883,7442],[887,7446],[890,7448],[901,7451],[907,7452],[962,7457],[975,7458],[985,7463],[981,7483],[1000,7486],[1021,7492],[1038,7484],[1048,7484],[1084,7475],[1107,7483],[1130,7507],[1142,7512],[1148,7509],[1170,7509],[1196,7498],[1197,7497],[1199,7492],[1199,7486],[1199,7485],[1199,7485],[1200,7484],[1206,7485],[1212,7477],[1212,7477],[1203,7452],[1212,7441],[1213,7440],[1231,7435],[1247,7424],[1259,7409],[1284,7403],[1306,7388],[1318,7359],[1316,7351],[1319,7320],[1309,7299],[1300,7292],[1271,7282],[1257,7282],[1250,7281],[1201,7234],[1184,7223],[1171,7207],[1153,7193],[1151,7193],[1148,7191],[1144,7191],[1139,7189],[1121,7198],[1107,7186],[1090,7187],[1062,7184],[1050,7187],[1050,7187],[999,7224],[996,7234],[999,7258],[1026,7282],[1026,7283],[1015,7295],[999,7304],[998,7309],[1001,7322],[1004,7334],[1021,7337],[1021,7351],[1038,7368],[1035,7376],[982,7388],[950,7402],[933,7418],[933,7418],[931,7420],[930,7424],[932,7430],[896,7442],[884,7396],[873,7382],[850,7394],[836,7396],[828,7393],[807,7380],[795,7377],[788,7375],[788,7376],[787,7375],[776,7361],[769,7356],[758,7354],[737,7331],[728,7314],[716,7300],[711,7289],[703,7273],[695,7254],[684,7267],[683,7268],[669,7260],[657,7262],[657,7271],[606,7270],[603,7281],[589,7270],[589,7268],[599,7251],[602,7240],[597,7227],[599,7213],[632,7166],[664,7109],[682,7067],[705,7033],[723,7010],[724,7011],[726,7022],[741,7027],[743,7031],[744,7060],[757,7067],[763,7070],[812,7070],[817,7068],[841,7061],[864,7049],[864,7048],[875,7042],[905,7050],[948,7044],[958,7040],[959,7039],[968,7034],[1014,7000],[1034,6993],[1053,6979],[1056,6977],[1064,6971],[1112,6914],[1127,6906],[1146,6910],[1181,6896],[1216,6891],[1229,6883],[1243,6876],[1258,6880],[1268,6877]],[[1325,9055],[1326,9056],[1335,9027],[1348,9015],[1353,9014],[1361,9013],[1364,9003],[1361,9001],[1366,8980],[1368,8956],[1371,8952],[1376,8952],[1382,8947],[1387,8933],[1385,8926],[1389,8921],[1392,8921],[1396,8925],[1397,8927],[1395,8943],[1381,8970],[1373,8994],[1373,9015],[1378,9034],[1374,9062],[1352,9074],[1346,9087],[1326,9078],[1318,9059],[1307,9044],[1265,9020],[1234,8990],[1218,8978],[1152,8949],[1110,8921],[1109,8919],[1102,8878],[1093,8652],[1090,8587],[1085,8562],[1086,8545],[1091,8529],[1092,8500],[1114,8440],[1107,8411],[1082,8386],[1076,8366],[1088,8344],[1100,8339],[1111,8341],[1128,8354],[1170,8380],[1190,8398],[1198,8414],[1209,8454],[1205,8463],[1194,8464],[1183,8461],[1170,8464],[1160,8493],[1123,8459],[1109,8482],[1099,8508],[1106,8508],[1141,8497],[1140,8525],[1135,8537],[1124,8540],[1125,8548],[1126,8554],[1134,8570],[1156,8599],[1210,8632],[1231,8655],[1247,8699],[1256,8771],[1256,8790],[1256,8801],[1256,8803],[1259,8807],[1293,8857],[1299,8881],[1299,8895],[1315,8918],[1315,8925],[1306,8947],[1307,8950],[1299,8965],[1297,8967],[1280,8960],[1273,8961],[1269,8954],[1264,8956],[1254,8948],[1248,8951],[1249,8959],[1252,8963],[1258,8963],[1251,8973],[1258,8981],[1263,8981],[1262,8990],[1264,8995],[1274,8996],[1282,9002],[1288,9000],[1295,9003],[1292,9006],[1297,9013],[1303,9013],[1310,9019],[1315,9026],[1316,9032],[1301,9030],[1309,9038],[1314,9038],[1325,9056],[1325,9055]],[[3115,8934],[3115,8935],[3079,8956],[3033,8989],[3001,8993],[2997,8988],[3031,8934],[3066,8909],[3093,8906],[3097,8909],[3105,8915],[3115,8934]],[[2902,8887],[2888,8883],[2884,8881],[2887,8857],[2887,8856],[2896,8848],[2921,8854],[2940,8850],[2942,8851],[2943,8852],[2920,8876],[2902,8887]]],&quot;Sorø&quot;:[[[2912,5009],[2925,4960],[2867,4921],[2875,4881],[2746,4885],[2775,4681],[2866,4715],[2986,4669],[3090,4669],[3340,4581],[3440,4551],[3697,4674],[3745,4747],[3942,4772],[3995,4831],[4114,4831],[4151,4786],[4266,4820],[4370,4977],[4323,5209],[4251,5186],[4228,5225],[4210,5313],[4293,5329],[4218,5417],[4219,5424],[4097,5492],[4075,5581],[4136,5656],[4072,5642],[4050,5669],[4072,5793],[4156,5840],[4154,5872],[4197,5860],[4223,5960],[4371,6038],[4380,6140],[4521,6172],[4462,6386],[4400,6474],[4501,6537],[4485,6622],[4453,6615],[4386,6665],[4371,6704],[4306,6727],[4297,6775],[4240,6806],[4180,6801],[4159,6817],[3957,6957],[3810,6972],[3707,6922],[3680,6946],[3662,6981],[3565,6979],[3421,6988],[3317,7082],[3277,7030],[3206,7019],[3210,6962],[3125,6893],[3103,6775],[3034,6770],[3024,6734],[3052,6700],[3085,6666],[3250,6673],[3217,6618],[3270,6541],[3205,6541],[3198,6432],[3269,6284],[3238,6165],[3217,6097],[3156,6099],[3184,6019],[3089,5974],[3071,5929],[3000,5920],[3038,5868],[2961,5846],[2935,5795],[3043,5715],[3077,5729],[3088,5663],[3061,5625],[3000,5577],[3036,5538],[2980,5498],[2825,5465],[2784,5566],[2686,5612],[2663,5482],[2536,5464],[2620,5429],[2614,5322],[2672,5275],[2657,5227],[2403,5334],[2168,5160],[2109,5189],[2026,5159],[2122,5104],[2145,5026],[2345,4979],[2372,5025],[2420,4968],[2561,5052],[2659,5025],[2816,5078],[2814,5035],[2912,5009]]],&quot;Næstved&quot;:[[[2931,7902],[2862,7932],[2861,7899],[2807,7900],[2816,7853],[2770,7867],[2768,7826],[2831,7797],[2875,7721],[2954,7689],[2928,7553],[3036,7393],[3134,7370],[3113,7325],[3177,7272],[3243,7268],[3260,7157],[3314,7122],[3317,7082],[3421,6988],[3565,6979],[3662,6981],[3680,6946],[3707,6922],[3810,6972],[3957,6957],[4159,6817],[4180,6801],[4240,6806],[4297,6775],[4306,6727],[4371,6704],[4386,6665],[4453,6615],[4485,6622],[4530,6638],[4549,6608],[4594,6624],[4611,6595],[4654,6587],[4660,6601],[4642,6633],[4651,6660],[4694,6668],[4719,6698],[5001,7028],[5134,6997],[5360,7115],[5468,7166],[5505,7215],[5642,7317],[5617,7333],[5617,7399],[5499,7430],[5433,7399],[5408,7499],[5370,7496],[5461,7589],[5293,7642],[5363,7683],[5362,7745],[5331,7739],[5406,7847],[5431,7899],[5500,7916],[5722,7996],[5705,8029],[5760,8119],[5884,8213],[5930,8179],[5975,8217],[5948,8271],[6014,8305],[5964,8355],[6009,8422],[6076,8427],[6189,8355],[6238,8411],[6245,8505],[6189,8626],[6465,8719],[6537,8850],[6511,9060],[6626,9140],[6662,9217],[6662,9217],[6653,9221],[6637,9226],[6631,9230],[6609,9242],[6589,9256],[6570,9269],[6566,9268],[6549,9279],[6548,9283],[6542,9295],[6542,9295],[6524,9310],[6522,9322],[6503,9336],[6501,9338],[6496,9353],[6492,9355],[6490,9363],[6491,9373],[6487,9382],[6480,9395],[6473,9402],[6468,9422],[6459,9434],[6460,9442],[6456,9451],[6445,9462],[6438,9467],[6429,9477],[6426,9487],[6433,9496],[6433,9496],[6407,9509],[6376,9521],[6334,9491],[6318,9491],[6292,9459],[6267,9453],[6288,9508],[6282,9523],[6295,9558],[6327,9569],[6340,9593],[6376,9606],[6375,9669],[6284,9660],[6243,9578],[6127,9577],[6050,9408],[5975,9483],[6032,9584],[5896,9571],[5784,9488],[5796,9590],[5712,9603],[5699,9651],[5646,9662],[5610,9717],[5552,9716],[5534,9685],[5402,9853],[5326,9788],[5225,9742],[5192,9674],[5192,9674],[5192,9674],[5195,9669],[5200,9668],[5201,9630],[5186,9580],[5186,9580],[5186,9572],[5185,9553],[5177,9528],[5180,9516],[5180,9514],[5171,9492],[5158,9470],[5151,9464],[5144,9461],[5118,9459],[5109,9464],[5105,9464],[5096,9463],[5084,9453],[5059,9422],[5057,9421],[5052,9420],[5031,9423],[5019,9424],[5017,9425],[5005,9432],[5001,9444],[4994,9455],[4990,9460],[4990,9461],[4989,9463],[4992,9490],[4980,9501],[4954,9499],[4909,9476],[4902,9465],[4904,9439],[4924,9420],[4926,9414],[4925,9400],[4915,9393],[4915,9393],[4909,9387],[4902,9388],[4901,9387],[4899,9388],[4895,9389],[4866,9401],[4847,9412],[4826,9420],[4783,9421],[4746,9410],[4736,9404],[4729,9393],[4713,9395],[4701,9404],[4693,9421],[4680,9433],[4664,9439],[4613,9425],[4558,9395],[4536,9364],[4544,9310],[4542,9256],[4546,9250],[4603,9196],[4635,9189],[4645,9182],[4658,9169],[4710,9139],[4725,9126],[4725,9113],[4696,9078],[4665,9096],[4626,9113],[4603,9110],[4605,9084],[4606,9083],[4650,9035],[4652,9035],[4653,9033],[4654,9032],[4664,8990],[4717,8969],[4749,8927],[4746,8925],[4739,8930],[4738,8930],[4729,8934],[4709,8936],[4698,8937],[4680,8939],[4656,8907],[4652,8890],[4551,8827],[4551,8827],[4548,8824],[4540,8813],[4534,8806],[4490,8821],[4475,8822],[4466,8814],[4466,8814],[4465,8813],[4452,8819],[4414,8810],[4408,8810],[4404,8810],[4362,8831],[4342,8851],[4332,8858],[4315,8883],[4301,8886],[4280,8896],[4275,8899],[4275,8899],[4275,8904],[4266,8933],[4261,8939],[4249,8940],[4242,8947],[4232,8963],[4217,8983],[4202,8999],[4200,9014],[4190,9022],[4181,9025],[4163,9038],[4163,9064],[4162,9074],[4171,9098],[4170,9112],[4146,9142],[4088,9165],[4071,9167],[4065,9168],[4050,9144],[4026,9120],[4011,9111],[4007,9107],[4004,9107],[4000,9104],[3997,9103],[3980,9098],[3964,9101],[3936,9102],[3866,9054],[3846,9046],[3823,9029],[3796,9016],[3780,9013],[3750,9025],[3691,9037],[3638,9011],[3635,9011],[3632,9009],[3628,9010],[3620,9008],[3559,9007],[3543,9013],[3505,9014],[3502,9013],[3492,9010],[3417,8970],[3380,8951],[3357,8942],[3320,8934],[3284,8929],[3290,8886],[3239,8882],[3232,8685],[3128,8680],[3120,8606],[3144,8546],[3088,8346],[3127,8272],[3042,8223],[3002,8116],[2994,7929],[2931,7902]],[[4410,9221],[4388,9215],[4370,9187],[4370,9176],[4383,9140],[4404,9069],[4410,9045],[4409,9031],[4437,9002],[4462,8967],[4459,8884],[4467,8880],[4485,8879],[4498,8872],[4524,8899],[4553,8926],[4591,8938],[4613,8942],[4659,8954],[4645,8984],[4617,9032],[4605,9055],[4586,9086],[4573,9161],[4558,9198],[4550,9217],[4495,9188],[4489,9188],[4485,9187],[4459,9189],[4451,9192],[4431,9214],[4420,9221],[4410,9221]],[[4524,9561],[4502,9554],[4471,9525],[4425,9456],[4386,9419],[4363,9386],[4338,9359],[4321,9351],[4298,9340],[4271,9336],[4215,9325],[4205,9316],[4155,9258],[4143,9238],[4133,9203],[4130,9197],[4126,9188],[4117,9173],[4151,9152],[4189,9176],[4191,9178],[4195,9180],[4205,9186],[4223,9185],[4223,9194],[4215,9200],[4198,9208],[4181,9211],[4182,9220],[4187,9224],[4194,9225],[4195,9226],[4197,9225],[4199,9226],[4220,9220],[4223,9218],[4224,9216],[4241,9202],[4250,9179],[4255,9164],[4282,9131],[4285,9130],[4318,9129],[4322,9131],[4311,9203],[4313,9210],[4309,9281],[4319,9319],[4321,9325],[4321,9325],[4354,9349],[4399,9368],[4416,9382],[4417,9382],[4422,9416],[4427,9431],[4431,9437],[4432,9441],[4451,9467],[4456,9472],[4461,9469],[4451,9443],[4468,9439],[4474,9438],[4498,9455],[4519,9473],[4530,9516],[4529,9521],[4500,9526],[4520,9542],[4520,9542],[4524,9561]],[[4559,9756],[4540,9739],[4541,9687],[4530,9616],[4535,9589],[4547,9576],[4555,9556],[4557,9531],[4557,9518],[4561,9504],[4564,9496],[4577,9492],[4593,9498],[4596,9503],[4597,9503],[4591,9526],[4578,9539],[4577,9546],[4619,9584],[4629,9603],[4630,9610],[4630,9614],[4628,9617],[4584,9690],[4581,9711],[4569,9748],[4559,9756]],[[4307,9045],[4303,9019],[4307,9008],[4318,8999],[4334,8991],[4340,8989],[4365,8995],[4380,9000],[4393,9007],[4373,9023],[4340,9039],[4307,9045]],[[4205,9164],[4204,9164],[4195,9163],[4190,9159],[4189,9149],[4191,9143],[4199,9145],[4205,9164]]],&quot;Faxe&quot;:[[[5642,7317],[5505,7215],[5526,7092],[5580,7018],[5650,7043],[5909,7042],[5968,6963],[6023,6958],[6161,6781],[6136,6706],[6222,6701],[6231,6676],[6128,6657],[6211,6625],[6346,6655],[6378,6658],[6383,6699],[6468,6668],[6512,6727],[6639,6747],[6777,6842],[6754,6871],[6749,6941],[6833,6965],[6871,7032],[6914,6965],[6927,7000],[7047,6946],[7059,6984],[7047,7119],[7080,7210],[7313,7318],[7346,7394],[7456,7406],[7567,7452],[7716,7426],[7760,7462],[7816,7411],[7781,7378],[7904,7341],[7921,7365],[7852,7443],[7833,7635],[7724,7732],[7742,7855],[7754,7887],[7844,7857],[8046,7945],[8075,7948],[8048,7994],[8164,8192],[8166,8460],[8166,8460],[8133,8444],[8113,8438],[8098,8438],[8056,8448],[8008,8455],[7973,8466],[7960,8467],[7937,8478],[7937,8478],[7929,8478],[7908,8489],[7877,8511],[7865,8506],[7847,8512],[7828,8525],[7774,8572],[7735,8596],[7715,8605],[7687,8616],[7661,8631],[7630,8635],[7615,8630],[7586,8636],[7586,8636],[7552,8654],[7505,8690],[7492,8698],[7487,8703],[7472,8715],[7445,8741],[7447,8746],[7444,8751],[7438,8753],[7425,8772],[7416,8769],[7416,8769],[7408,8743],[7379,8748],[7373,8754],[7373,8754],[7369,8758],[7369,8759],[7343,8790],[7333,8798],[7321,8814],[7311,8832],[7281,8884],[7258,8933],[7248,8960],[7230,8989],[7227,8993],[7168,9038],[7152,9045],[7114,9070],[7097,9087],[7086,9097],[7071,9123],[7048,9181],[7042,9205],[7037,9279],[7037,9325],[7036,9334],[7037,9338],[7037,9342],[7037,9348],[7041,9374],[7056,9436],[7057,9466],[7073,9542],[7074,9565],[7068,9576],[7067,9577],[7054,9584],[7048,9581],[7046,9572],[7035,9585],[7030,9591],[7017,9599],[6985,9636],[6981,9638],[6966,9633],[6938,9640],[6905,9645],[6889,9628],[6871,9623],[6856,9607],[6854,9592],[6862,9562],[6872,9559],[6875,9547],[6876,9520],[6891,9461],[6898,9421],[6893,9320],[6895,9315],[6903,9290],[6946,9239],[6947,9238],[6953,9236],[6955,9237],[6959,9234],[6960,9229],[6964,9220],[6970,9188],[6956,9169],[6939,9160],[6920,9161],[6901,9171],[6865,9176],[6826,9170],[6794,9173],[6781,9175],[6766,9176],[6764,9178],[6755,9179],[6749,9181],[6735,9189],[6724,9200],[6697,9216],[6697,9216],[6691,9217],[6681,9217],[6675,9219],[6662,9217],[6626,9140],[6511,9060],[6537,8850],[6465,8719],[6189,8626],[6245,8505],[6238,8411],[6189,8355],[6076,8427],[6009,8422],[5964,8355],[6014,8305],[5948,8271],[5975,8217],[5930,8179],[5884,8213],[5760,8119],[5705,8029],[5722,7996],[5500,7916],[5431,7899],[5406,7847],[5331,7739],[5362,7745],[5363,7683],[5293,7642],[5461,7589],[5370,7496],[5408,7499],[5433,7399],[5499,7430],[5617,7399],[5617,7333],[5642,7317]]],&quot;Vordingborg&quot;:[[[8077,10409],[8069,10355],[8008,10295],[8002,10248],[8018,10242],[8018,10217],[7958,10182],[8003,10190],[8045,10243],[8027,10258],[8093,10296],[8115,10374],[8100,10403],[8077,10409]],[[6662,11677],[6647,11668],[6634,11629],[6645,11626],[6652,11630],[6659,11647],[6660,11663],[6660,11664],[6673,11668],[6706,11659],[6706,11666],[6662,11677]],[[7050,9716],[7027,9710],[7016,9708],[7008,9700],[6991,9704],[6963,9693],[6971,9677],[6985,9673],[7013,9672],[7043,9665],[7081,9671],[7116,9665],[7123,9666],[7129,9669],[7132,9672],[7134,9677],[7134,9682],[7135,9685],[7135,9686],[7091,9685],[7085,9687],[7081,9696],[7068,9698],[7057,9697],[7052,9703],[7050,9716]],[[4770,10143],[4770,10140],[4771,10119],[4771,10114],[4811,10120],[4815,10123],[4815,10123],[4810,10134],[4802,10139],[4784,10136],[4770,10143]],[[7595,10692],[7586,10694],[7549,10680],[7527,10654],[7506,10612],[7512,10607],[7543,10603],[7569,10601],[7590,10599],[7618,10589],[7620,10583],[7608,10577],[7607,10576],[7618,10571],[7638,10553],[7653,10531],[7669,10520],[7677,10508],[7692,10493],[7709,10483],[7719,10479],[7741,10473],[7759,10473],[7772,10481],[7792,10461],[7804,10454],[7830,10453],[7870,10459],[7863,10468],[7834,10476],[7849,10478],[7861,10477],[7865,10480],[7862,10507],[7849,10532],[7829,10553],[7821,10565],[7825,10569],[7846,10578],[7836,10580],[7822,10572],[7815,10573],[7812,10580],[7816,10603],[7812,10613],[7802,10612],[7793,10632],[7796,10638],[7796,10650],[7792,10664],[7786,10683],[7779,10691],[7772,10735],[7759,10755],[7746,10759],[7733,10758],[7705,10745],[7689,10737],[7667,10719],[7645,10698],[7625,10684],[7605,10685],[7595,10692]],[[7854,10810],[7848,10808],[7842,10802],[7844,10779],[7850,10770],[7859,10771],[7866,10776],[7871,10786],[7869,10795],[7863,10808],[7854,10810]],[[7804,11087],[7773,11068],[7765,11047],[7765,11045],[7769,11039],[7774,11041],[7779,11042],[7791,11059],[7793,11066],[7790,11069],[7804,11087]],[[6757,9656],[6740,9654],[6735,9640],[6744,9628],[6759,9622],[6762,9621],[6775,9620],[6784,9624],[6789,9630],[6800,9642],[6803,9645],[6804,9647],[6804,9658],[6799,9660],[6795,9658],[6794,9656],[6785,9653],[6780,9652],[6771,9650],[6757,9656]],[[6702,9667],[6695,9667],[6682,9663],[6676,9654],[6676,9653],[6688,9642],[6702,9646],[6705,9664],[6702,9667]],[[5326,9788],[5402,9853],[5534,9685],[5552,9716],[5610,9717],[5646,9662],[5699,9651],[5712,9603],[5796,9590],[5784,9488],[5896,9571],[6032,9584],[5975,9483],[6050,9408],[6127,9577],[6243,9578],[6284,9660],[6375,9669],[6376,9606],[6340,9593],[6327,9569],[6295,9558],[6282,9523],[6288,9508],[6267,9453],[6292,9459],[6318,9491],[6334,9491],[6376,9521],[6407,9509],[6433,9496],[6433,9497],[6439,9500],[6430,9506],[6444,9517],[6448,9516],[6466,9525],[6466,9531],[6476,9536],[6511,9535],[6537,9531],[6561,9535],[6557,9540],[6586,9563],[6593,9579],[6605,9604],[6606,9613],[6613,9622],[6616,9640],[6616,9642],[6614,9659],[6609,9671],[6584,9704],[6577,9712],[6577,9724],[6576,9736],[6577,9743],[6577,9749],[6585,9766],[6596,9766],[6605,9760],[6609,9759],[6628,9747],[6633,9744],[6645,9739],[6646,9740],[6647,9739],[6647,9738],[6647,9739],[6652,9736],[6658,9731],[6675,9728],[6683,9732],[6689,9744],[6668,9769],[6670,9778],[6680,9774],[6680,9774],[6688,9763],[6691,9762],[6697,9769],[6694,9776],[6702,9789],[6715,9791],[6725,9791],[6732,9784],[6738,9783],[6745,9779],[6750,9769],[6755,9729],[6759,9707],[6776,9688],[6791,9683],[6801,9689],[6818,9692],[6837,9691],[6861,9689],[6867,9680],[6873,9679],[6885,9684],[6907,9685],[6931,9705],[6934,9711],[6933,9713],[6922,9744],[6899,9757],[6899,9761],[6907,9767],[6944,9760],[6955,9766],[6969,9766],[6993,9765],[6995,9762],[7002,9761],[7002,9761],[7007,9760],[7005,9746],[7008,9739],[7013,9729],[7022,9720],[7045,9741],[7067,9744],[7069,9749],[7084,9750],[7093,9744],[7101,9736],[7137,9730],[7163,9723],[7169,9718],[7170,9713],[7166,9683],[7162,9681],[7149,9682],[7143,9685],[7144,9673],[7173,9666],[7188,9668],[7189,9668],[7230,9682],[7250,9691],[7296,9704],[7394,9738],[7411,9748],[7418,9755],[7430,9772],[7434,9786],[7445,9795],[7448,9809],[7456,9819],[7470,9831],[7494,9839],[7513,9858],[7516,9864],[7528,9887],[7528,9907],[7521,9926],[7512,9937],[7513,9945],[7508,9960],[7501,9962],[7492,9962],[7473,9968],[7462,9990],[7461,10002],[7454,10021],[7445,10030],[7443,10042],[7441,10096],[7454,10124],[7453,10136],[7448,10150],[7444,10158],[7423,10185],[7408,10201],[7410,10204],[7409,10209],[7398,10213],[7381,10229],[7377,10238],[7364,10257],[7365,10263],[7355,10271],[7343,10284],[7329,10288],[7325,10283],[7330,10279],[7327,10273],[7307,10249],[7307,10248],[7282,10248],[7270,10251],[7263,10251],[7250,10246],[7235,10229],[7229,10215],[7221,10211],[7221,10211],[7207,10214],[7194,10227],[7183,10229],[7172,10239],[7144,10254],[7135,10247],[7129,10216],[7133,10207],[7131,10198],[7127,10193],[7114,10184],[7111,10183],[7109,10183],[7101,10183],[7084,10190],[7073,10191],[7071,10188],[7059,10165],[7060,10146],[7044,10138],[7037,10128],[7036,10129],[7029,10138],[7025,10141],[7005,10137],[6995,10119],[6991,10130],[6991,10131],[6991,10132],[6999,10151],[7007,10158],[7008,10163],[7009,10165],[6996,10168],[7006,10180],[7018,10192],[7022,10185],[7024,10182],[7029,10185],[7031,10193],[7048,10187],[7063,10197],[7100,10200],[7104,10210],[7118,10247],[7121,10264],[7122,10266],[7115,10273],[7103,10277],[7102,10288],[7096,10291],[7107,10296],[7115,10300],[7132,10298],[7150,10302],[7162,10307],[7162,10312],[7158,10315],[7153,10321],[7147,10324],[7143,10332],[7141,10348],[7135,10352],[7104,10344],[7100,10343],[7090,10370],[7090,10370],[7097,10370],[7109,10369],[7113,10359],[7125,10361],[7122,10371],[7135,10372],[7134,10379],[7143,10410],[7140,10414],[7138,10424],[7137,10435],[7151,10451],[7147,10459],[7145,10463],[7154,10471],[7171,10477],[7170,10483],[7164,10492],[7174,10502],[7186,10501],[7191,10510],[7189,10523],[7181,10533],[7181,10551],[7178,10566],[7167,10584],[7171,10600],[7189,10595],[7201,10597],[7224,10593],[7234,10597],[7258,10601],[7275,10621],[7280,10631],[7280,10641],[7262,10654],[7249,10668],[7250,10674],[7262,10681],[7261,10684],[7261,10688],[7253,10698],[7245,10705],[7251,10719],[7261,10732],[7261,10742],[7268,10756],[7269,10758],[7270,10760],[7289,10785],[7290,10794],[7307,10811],[7332,10852],[7354,10915],[7447,11089],[7449,11106],[7432,11184],[7432,11186],[7432,11189],[7433,11195],[7435,11200],[7432,11200],[7432,11199],[7430,11198],[7428,11187],[7421,11186],[7420,11186],[7410,11185],[7409,11178],[7408,11176],[7404,11176],[7373,11178],[7374,11192],[7391,11218],[7386,11222],[7370,11194],[7364,11180],[7353,11177],[7326,11173],[7297,11178],[7283,11184],[7272,11195],[7268,11205],[7255,11209],[7242,11193],[7237,11191],[7196,11193],[7193,11201],[7179,11203],[7166,11194],[7132,11188],[7124,11192],[7111,11203],[7073,11221],[7052,11238],[7047,11246],[7048,11251],[7032,11272],[7026,11274],[7023,11283],[7034,11288],[7033,11290],[7022,11286],[7016,11297],[7019,11307],[7002,11325],[6996,11331],[6982,11324],[6960,11334],[6957,11339],[6958,11351],[6949,11369],[6937,11370],[6927,11394],[6900,11408],[6882,11430],[6863,11442],[6851,11458],[6843,11470],[6811,11474],[6805,11478],[6799,11490],[6769,11511],[6765,11513],[6756,11518],[6741,11517],[6733,11518],[6715,11531],[6701,11546],[6691,11549],[6601,11554],[6521,11547],[6486,11537],[6427,11515],[6375,11489],[6375,11489],[6346,11478],[6286,11434],[6251,11414],[6220,11392],[6206,11369],[6173,11342],[6154,11317],[6115,11287],[6114,11286],[6105,11275],[6087,11230],[6083,11195],[6067,11169],[6059,11164],[6050,11157],[5951,11142],[5929,11127],[5917,11123],[5892,11119],[5878,11113],[5861,11093],[5839,11085],[5838,11085],[5803,11077],[5793,11078],[5793,11078],[5792,11079],[5784,11081],[5774,11087],[5775,11097],[5774,11098],[5775,11098],[5776,11099],[5792,11097],[5804,11111],[5818,11110],[5836,11125],[5845,11143],[5848,11171],[5842,11185],[5842,11185],[5841,11185],[5836,11182],[5818,11180],[5793,11182],[5789,11195],[5767,11202],[5759,11204],[5726,11191],[5707,11194],[5701,11191],[5700,11190],[5661,11159],[5653,11150],[5647,11137],[5641,11127],[5622,11108],[5591,11089],[5569,11081],[5529,11063],[5505,11057],[5494,11049],[5493,11049],[5479,11033],[5450,10986],[5424,10960],[5403,10938],[5387,10930],[5364,10913],[5344,10906],[5331,10906],[5302,10884],[5273,10865],[5253,10819],[5228,10789],[5211,10774],[5208,10771],[5208,10771],[5193,10749],[5172,10734],[5148,10713],[5104,10700],[5041,10662],[4982,10634],[4925,10602],[4871,10579],[4816,10566],[4750,10548],[4698,10537],[4642,10521],[4613,10499],[4573,10473],[4519,10448],[4501,10448],[4485,10434],[4475,10431],[4465,10434],[4447,10427],[4429,10411],[4409,10401],[4354,10366],[4324,10333],[4247,10310],[4226,10305],[4209,10311],[4187,10311],[4163,10291],[4153,10296],[4148,10294],[4128,10271],[4116,10264],[4101,10258],[4098,10256],[4088,10256],[4072,10270],[4067,10273],[4046,10264],[4019,10237],[3980,10240],[3955,10217],[3934,10229],[3919,10227],[3936,10210],[3943,10206],[4029,10211],[4057,10219],[4109,10244],[4148,10248],[4164,10270],[4195,10278],[4243,10294],[4279,10306],[4356,10321],[4366,10322],[4413,10343],[4427,10343],[4455,10349],[4476,10362],[4504,10372],[4596,10400],[4629,10404],[4649,10411],[4684,10423],[4725,10422],[4751,10415],[4751,10415],[4777,10427],[4798,10448],[4820,10452],[4839,10455],[4866,10466],[4908,10499],[4914,10502],[4917,10504],[4921,10504],[4931,10509],[4964,10514],[5000,10544],[5007,10547],[5013,10549],[5044,10562],[5071,10568],[5088,10574],[5115,10587],[5121,10595],[5130,10598],[5133,10606],[5144,10615],[5169,10639],[5182,10647],[5188,10650],[5191,10652],[5198,10655],[5208,10660],[5239,10666],[5249,10671],[5267,10664],[5268,10664],[5289,10641],[5291,10634],[5297,10613],[5295,10599],[5286,10551],[5279,10536],[5278,10535],[5278,10535],[5278,10535],[5268,10530],[5239,10502],[5203,10450],[5187,10436],[5177,10414],[5163,10404],[5154,10357],[5146,10332],[5139,10321],[5131,10315],[5116,10310],[5098,10293],[5067,10272],[5065,10271],[5053,10269],[5025,10254],[4997,10249],[4991,10242],[4966,10229],[4958,10212],[4951,10211],[4940,10204],[4934,10186],[4937,10176],[4937,10175],[4926,10168],[4919,10178],[4885,10182],[4880,10200],[4891,10209],[4898,10232],[4903,10254],[4910,10261],[4930,10263],[4956,10279],[4953,10287],[4940,10302],[4906,10299],[4852,10284],[4838,10278],[4814,10245],[4801,10237],[4771,10202],[4764,10185],[4766,10167],[4761,10164],[4760,10159],[4759,10156],[4762,10149],[4790,10147],[4796,10152],[4805,10158],[4810,10157],[4812,10157],[4819,10141],[4822,10114],[4833,10106],[4847,10104],[4853,10089],[4851,10084],[4834,10090],[4819,10107],[4810,10115],[4787,10111],[4766,10105],[4755,10090],[4751,10085],[4719,10077],[4740,10092],[4752,10093],[4754,10099],[4727,10094],[4707,10071],[4682,10027],[4641,9941],[4602,9910],[4590,9895],[4579,9873],[4575,9794],[4577,9747],[4580,9742],[4587,9734],[4594,9718],[4599,9709],[4607,9699],[4608,9699],[4622,9702],[4640,9717],[4651,9737],[4651,9739],[4642,9745],[4632,9767],[4626,9784],[4630,9795],[4631,9795],[4631,9796],[4633,9795],[4637,9795],[4642,9788],[4667,9781],[4691,9781],[4698,9784],[4709,9790],[4739,9783],[4765,9784],[4779,9788],[4803,9803],[4814,9808],[4824,9813],[4833,9812],[4837,9810],[4851,9802],[4866,9782],[4868,9771],[4859,9763],[4868,9743],[4876,9717],[4887,9696],[4909,9683],[4934,9672],[4950,9657],[4979,9653],[5020,9658],[5051,9664],[5066,9667],[5074,9671],[5092,9684],[5111,9693],[5118,9695],[5135,9699],[5136,9699],[5148,9683],[5157,9681],[5166,9685],[5175,9678],[5192,9674],[5225,9742],[5326,9788]],[[8406,11292],[8406,11292],[8396,11299],[8395,11306],[8356,11307],[8340,11304],[8319,11289],[8302,11285],[8293,11278],[8289,11272],[8283,11264],[8285,11259],[8293,11251],[8289,11233],[8278,11228],[8274,11226],[8274,11226],[8273,11226],[8265,11241],[8261,11254],[8268,11268],[8239,11285],[8231,11286],[8217,11302],[8201,11302],[8189,11314],[8189,11323],[8182,11331],[8176,11337],[8146,11304],[8140,11297],[8140,11297],[8140,11297],[8144,11286],[8146,11280],[8140,11250],[8132,11232],[8130,11228],[8128,11223],[8092,11184],[8081,11153],[8082,11143],[8095,11113],[8129,11071],[8156,11026],[8166,10995],[8175,10962],[8184,10943],[8180,10927],[8179,10913],[8176,10908],[8176,10905],[8174,10905],[8172,10900],[8153,10906],[8152,10910],[8151,10910],[8152,10911],[8152,10913],[8160,10913],[8165,10923],[8170,10935],[8159,10931],[8158,10933],[8157,10937],[8162,10956],[8158,10957],[8143,10937],[8141,10920],[8132,10911],[8121,10891],[8124,10880],[8112,10863],[8103,10859],[8102,10850],[8099,10843],[8094,10840],[8088,10846],[8083,10844],[8081,10843],[8078,10814],[8069,10813],[8066,10804],[8069,10800],[8063,10792],[8053,10789],[8045,10778],[8039,10773],[8028,10778],[8016,10765],[8018,10744],[8027,10740],[8026,10739],[8021,10733],[8009,10736],[7991,10720],[7987,10714],[7984,10703],[7976,10693],[7974,10693],[7973,10691],[7973,10692],[7969,10691],[7963,10695],[7951,10702],[7949,10702],[7939,10693],[7934,10697],[7931,10699],[7927,10708],[7931,10712],[7930,10726],[7926,10729],[7923,10730],[7908,10732],[7892,10728],[7864,10715],[7851,10689],[7851,10675],[7845,10665],[7838,10659],[7845,10628],[7846,10627],[7852,10619],[7856,10603],[7855,10585],[7865,10577],[7869,10578],[7879,10570],[7886,10565],[7886,10558],[7899,10552],[7899,10547],[7904,10544],[7908,10542],[7943,10533],[7960,10526],[7971,10527],[7967,10522],[7968,10513],[7976,10497],[7989,10486],[8002,10481],[8006,10474],[8001,10460],[8014,10453],[8026,10453],[8036,10458],[8066,10489],[8084,10500],[8101,10533],[8120,10606],[8137,10652],[8150,10677],[8184,10720],[8201,10741],[8261,10775],[8279,10786],[8315,10806],[8362,10823],[8372,10824],[8447,10836],[8459,10835],[8466,10830],[8501,10831],[8545,10822],[8578,10823],[8586,10824],[8625,10836],[8665,10841],[8689,10836],[8723,10838],[8790,10836],[8829,10829],[8881,10850],[8918,10852],[8927,10855],[8983,10873],[9037,10883],[9037,10883],[9053,10882],[9071,10873],[9088,10875],[9124,10862],[9128,10861],[9154,10866],[9185,10867],[9233,10880],[9268,10883],[9291,10877],[9300,10877],[9306,10881],[9345,10908],[9392,10931],[9392,10931],[9416,10939],[9426,10948],[9444,10956],[9465,10955],[9488,10972],[9519,10988],[9539,10994],[9560,10989],[9584,11005],[9602,11006],[9642,11029],[9679,11046],[9695,11082],[9713,11112],[9721,11117],[9750,11186],[9794,11250],[9804,11260],[9818,11305],[9834,11342],[9839,11347],[9847,11394],[9863,11445],[9867,11498],[9874,11520],[9875,11596],[9859,11634],[9814,11707],[9812,11716],[9800,11730],[9778,11745],[9701,11760],[9660,11751],[9629,11758],[9619,11762],[9598,11761],[9545,11746],[9499,11730],[9476,11713],[9429,11689],[9359,11667],[9332,11665],[9322,11657],[9317,11654],[9311,11651],[9309,11648],[9312,11636],[9305,11632],[9305,11632],[9301,11630],[9302,11629],[9292,11623],[9265,11614],[9232,11605],[9211,11608],[9201,11603],[9193,11592],[9173,11584],[9107,11566],[9083,11560],[9021,11553],[9021,11553],[8968,11543],[8922,11538],[8896,11530],[8872,11526],[8833,11525],[8811,11518],[8811,11518],[8793,11517],[8778,11521],[8743,11517],[8705,11519],[8650,11528],[8645,11528],[8554,11557],[8500,11579],[8467,11598],[8466,11599],[8452,11609],[8415,11621],[8369,11650],[8308,11703],[8298,11715],[8219,11774],[8197,11786],[8156,11825],[8156,11825],[8087,11913],[8065,11955],[8039,11992],[8006,12031],[7945,12084],[7912,12122],[7880,12181],[7846,12262],[7846,12262],[7826,12295],[7801,12313],[7788,12323],[7774,12343],[7757,12355],[7734,12391],[7719,12404],[7699,12433],[7676,12451],[7652,12456],[7624,12457],[7599,12470],[7556,12473],[7534,12480],[7522,12482],[7507,12484],[7464,12476],[7427,12460],[7396,12453],[7339,12451],[7274,12460],[7268,12456],[7262,12451],[7258,12444],[7249,12414],[7235,12396],[7217,12360],[7210,12354],[7201,12348],[7166,12298],[7152,12279],[7154,12258],[7154,12253],[7164,12246],[7177,12244],[7176,12251],[7184,12256],[7192,12247],[7216,12270],[7215,12274],[7198,12280],[7201,12282],[7200,12283],[7202,12283],[7221,12295],[7232,12295],[7243,12288],[7264,12293],[7273,12285],[7267,12263],[7263,12251],[7279,12249],[7284,12259],[7289,12262],[7301,12258],[7308,12255],[7304,12243],[7300,12237],[7269,12229],[7228,12235],[7220,12232],[7215,12221],[7206,12219],[7179,12212],[7168,12216],[7160,12226],[7154,12228],[7153,12228],[7139,12226],[7128,12221],[7065,12226],[7049,12218],[7027,12207],[7022,12201],[7020,12192],[6850,12142],[6848,12142],[6838,12151],[6824,12154],[6819,12153],[6780,12140],[6761,12127],[6750,12121],[6735,12114],[6716,12114],[6677,12098],[6663,12093],[6653,12082],[6636,12077],[6611,12078],[6579,12071],[6558,12055],[6496,12043],[6450,12038],[6400,12018],[6378,11998],[6338,11937],[6327,11911],[6325,11889],[6320,11871],[6324,11839],[6329,11829],[6332,11825],[6343,11821],[6351,11800],[6348,11773],[6313,11743],[6281,11714],[6268,11699],[6255,11698],[6253,11695],[6253,11690],[6252,11664],[6262,11637],[6276,11629],[6298,11627],[6315,11608],[6320,11612],[6324,11623],[6340,11626],[6343,11631],[6344,11653],[6345,11679],[6341,11731],[6343,11745],[6368,11769],[6365,11776],[6370,11805],[6375,11821],[6405,11821],[6421,11828],[6423,11833],[6410,11839],[6409,11851],[6412,11856],[6411,11857],[6412,11857],[6415,11865],[6424,11868],[6440,11867],[6476,11881],[6491,11880],[6492,11879],[6494,11879],[6504,11874],[6521,11860],[6540,11837],[6563,11817],[6601,11815],[6616,11819],[6649,11816],[6703,11814],[6720,11814],[6736,11806],[6759,11801],[6762,11802],[6779,11804],[6800,11818],[6808,11828],[6807,11837],[6814,11848],[6824,11859],[6830,11867],[6845,11890],[6854,11894],[6861,11900],[6864,11912],[6873,11917],[6882,11917],[6909,11930],[6907,11934],[6901,11939],[6904,11947],[6905,11948],[6911,11947],[6921,11953],[6911,11961],[6912,11976],[6915,11986],[6915,11996],[6914,12003],[6889,12046],[6882,12052],[6871,12070],[6863,12103],[6856,12112],[6850,12114],[6840,12131],[6840,12135],[6840,12136],[6861,12143],[6857,12134],[6860,12127],[6860,12126],[6876,12117],[6880,12119],[6888,12137],[6892,12151],[6894,12152],[7022,12189],[7040,12174],[7056,12171],[7070,12170],[7100,12157],[7127,12154],[7135,12147],[7137,12144],[7136,12127],[7118,12117],[7111,12111],[7101,12080],[7101,12073],[7096,12065],[7071,12062],[7055,12055],[7060,12038],[7073,12015],[7073,12009],[7071,12003],[7074,11988],[7090,11958],[7118,11881],[7123,11875],[7150,11871],[7177,11854],[7213,11823],[7246,11807],[7285,11781],[7294,11765],[7295,11764],[7291,11766],[7289,11767],[7252,11761],[7224,11738],[7208,11734],[7187,11722],[7149,11678],[7131,11643],[7125,11608],[7133,11596],[7164,11597],[7168,11596],[7170,11595],[7196,11556],[7205,11549],[7222,11544],[7239,11523],[7258,11517],[7269,11520],[7286,11516],[7291,11504],[7282,11486],[7285,11482],[7335,11466],[7366,11462],[7385,11452],[7399,11446],[7418,11454],[7424,11458],[7424,11465],[7457,11485],[7482,11487],[7504,11484],[7514,11491],[7521,11488],[7529,11457],[7529,11455],[7507,11438],[7494,11409],[7454,11367],[7442,11353],[7431,11330],[7430,11293],[7424,11279],[7429,11279],[7432,11280],[7441,11288],[7452,11294],[7461,11293],[7470,11295],[7480,11298],[7500,11297],[7519,11304],[7532,11310],[7544,11319],[7557,11324],[7566,11320],[7569,11322],[7591,11331],[7614,11346],[7625,11363],[7648,11377],[7650,11379],[7656,11415],[7654,11425],[7649,11436],[7648,11458],[7658,11484],[7674,11503],[7675,11502],[7684,11503],[7702,11487],[7722,11482],[7789,11444],[7811,11423],[7841,11408],[7873,11404],[7972,11377],[7980,11373],[8016,11329],[8099,11308],[8123,11314],[8168,11353],[8157,11355],[8148,11365],[8139,11382],[8135,11408],[8132,11415],[8110,11438],[8111,11460],[8104,11483],[8097,11485],[8092,11498],[8093,11524],[8086,11529],[8069,11530],[8057,11542],[8057,11542],[8066,11553],[8081,11560],[8101,11564],[8102,11563],[8131,11549],[8135,11536],[8143,11528],[8177,11521],[8190,11528],[8196,11528],[8211,11521],[8215,11517],[8213,11511],[8222,11498],[8261,11466],[8272,11430],[8280,11418],[8303,11406],[8316,11390],[8344,11368],[8371,11367],[8397,11348],[8397,11348],[8413,11336],[8429,11328],[8452,11323],[8479,11317],[8528,11312],[8595,11302],[8605,11300],[8614,11287],[8613,11287],[8612,11282],[8600,11276],[8576,11271],[8558,11271],[8556,11270],[8555,11270],[8486,11280],[8434,11290],[8408,11291],[8408,11291],[8406,11292]],[[5714,11386],[5706,11385],[5703,11384],[5696,11384],[5680,11371],[5674,11358],[5665,11345],[5656,11334],[5638,11344],[5636,11343],[5633,11329],[5627,11304],[5602,11280],[5566,11211],[5563,11197],[5562,11193],[5570,11182],[5594,11157],[5617,11153],[5655,11180],[5665,11187],[5667,11188],[5667,11193],[5666,11210],[5684,11236],[5688,11247],[5691,11297],[5703,11317],[5715,11357],[5714,11386]],[[6982,11580],[6983,11579],[6987,11570],[6992,11567],[7008,11566],[7016,11557],[7021,11561],[7023,11570],[7023,11571],[7006,11602],[7005,11622],[6990,11632],[6983,11625],[6975,11627],[6971,11632],[6973,11655],[6987,11678],[6993,11702],[6966,11662],[6952,11651],[6943,11650],[6942,11649],[6941,11650],[6941,11650],[6939,11650],[6925,11657],[6903,11678],[6890,11678],[6877,11684],[6852,11689],[6849,11697],[6844,11709],[6854,11718],[6849,11721],[6837,11713],[6817,11707],[6765,11676],[6740,11660],[6742,11653],[6769,11645],[6800,11642],[6832,11635],[6872,11611],[6883,11609],[6891,11615],[6899,11612],[6948,11568],[6951,11566],[6959,11570],[6964,11578],[6979,11579],[6982,11580]],[[7019,11492],[7019,11491],[7005,11463],[7008,11436],[7019,11423],[7056,11397],[7064,11383],[7074,11380],[7085,11364],[7092,11351],[7092,11349],[7090,11339],[7073,11315],[7071,11307],[7037,11292],[7038,11290],[7067,11302],[7084,11286],[7096,11267],[7118,11265],[7133,11275],[7142,11290],[7148,11292],[7150,11290],[7165,11280],[7181,11271],[7189,11254],[7197,11258],[7201,11265],[7181,11292],[7156,11323],[7149,11333],[7141,11347],[7128,11361],[7117,11366],[7107,11375],[7105,11379],[7103,11384],[7101,11397],[7105,11430],[7097,11457],[7093,11457],[7091,11447],[7084,11441],[7068,11440],[7051,11433],[7048,11435],[7047,11434],[7047,11436],[7041,11439],[7044,11454],[7045,11463],[7036,11470],[7025,11489],[7019,11492]]]},keys=Object.keys(map),all='Alle fem kommuner',demo=()=&gt;s.area==='Fjordby · demo';
+const license='https://dataforsyningen.dk/asset/PDF/rettigheder_vilkaar/Vilk%C3%A5r%20for%20brug%20af%20data%20fra%20GST.pdf';
+const source='Indeholder data fra Geodatastyrelsen og danske kommuner · DAGI/FOT · 13.02.2014';
+const anchors={Slagelse:[1630,7080],Sorø:[3300,5940],Næstved:[4720,7960],Faxe:[6590,8040],Vordingborg:[5940,10380]};
+function within([x,y],r){let yes=false;for(let i=0,j=r.length-1;i&lt;r.length;j=i++){let [a,b]=r[i],[c,d]=r[j];if((b&gt;y)!=(d&gt;y)&amp;&amp;x&lt;(c-a)*(y-b)/(d-b)+a)yes=!yes}return yes}
+const which=p=&gt;keys.find(n=&gt;map[n].reduce((a,r)=&gt;a!==within(p,r),false));
+const bounds={},shapes={};
+for(let n of [...keys,all]){
+ let rings=n===all?Object.values(map).flat():map[n],p=rings.flat(),x=p.map(q=&gt;q[0]),y=p.map(q=&gt;q[1]);
+ bounds[n]=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)];
+ if(n!==all)shapes[n]=rings.map(r=&gt;'M'+r.join(' ')+'Z').join('')
+}
+function view(n,w,h,z=1,shift=[0,0]){
+ let [l,t,r,b]=bounds[n],k=.87*Math.min(w/(r-l),h/(b-t))*z,x=w/2-k*((l+r)/2+shift[0]),y=h/2-k*((t+b)/2+shift[1]);
+ return {k,x,y,w,h,at:([a,b])=&gt;[a*k+x,b*k+y],inv:([a,b])=&gt;[(a-x)/k,(b-y)/k]}
+}
+const mainMap=()=&gt;s.focus?roadView():view(s.area,1340,1070,s.zoom),locationPoint=()=&gt;mainMap().inv(s.icon==='Ingen'?[670,535]:s.m);
+function land(v,hi='',solo=false){
+ let g='&lt;g transform=&quot;translate('+v.x+' '+v.y+') scale('+v.k+')&quot; stroke-linejoin=&quot;round&quot; fill-rule=&quot;evenodd&quot;&gt;';
+ for(let n of keys){let [l,t,r,b]=bounds[n];if(v.at([l,t])[0]&gt;v.w||v.at([r,b])[0]&lt;0||v.at([l,t])[1]&gt;v.h||v.at([r,b])[1]&lt;0||solo&amp;&amp;hi!==n)continue;
+ g+='&lt;path data-title=&quot;'+n+' Kommune&quot; d=&quot;'+shapes[n]+'&quot; fill=&quot;'+(n===hi?'#f58b1b':'#fcf9f4')+'&quot; stroke=&quot;#928b81&quot; stroke-width=&quot;'+(v.w&gt;500?2:1.35)/v.k+'&quot;/&gt;'}
+ return g+'&lt;/g&gt;'
+}
+let inset,warning='',mobile=false;
+function region(edit,interactive){if(s.focus)return drawStreets(mainMap(),edit,interactive);
+ let v=mainMap(),out='&lt;rect width=&quot;1340&quot; height=&quot;1070&quot; fill=&quot;#d9d8d4&quot;/&gt;'+land(v);
+ if(s.names)keys.forEach((n,i)=&gt;{let [x,y]=v.at(s.geoLabels[i]);if(s.icon!=='Ingen'&amp;&amp;Math.abs(x-s.m[0])&lt;width(n,28)/2+34&amp;&amp;Math.abs(y-s.m[1])&lt;52)y=s.m[1]&gt;75?s.m[1]-42:s.m[1]+64;if(x&gt;50&amp;&amp;x&lt;1290&amp;&amp;y&gt;20&amp;&amp;y&lt;1050)out+=txt(x,y,n,28,600,'#363330','text-anchor=&quot;middle&quot; stroke=&quot;#fcf9f4&quot; stroke-width=&quot;6&quot; paint-order=&quot;stroke&quot; '+(edit?'cursor=&quot;move&quot; data-k=&quot;'+i+'&quot;':''))});
+ return out
+}
+function overview(edit,print){
+ warning='';inset=null;
+ if(demo()||!s.mini||edit&amp;&amp;mobile&amp;&amp;s.hide)return '';
+ let p=locationPoint(),n=which(p),custom=s.extent==='Selvvalgt udsnit',current=s.extent==='Aktuel kommune',target=custom?s.center:current&amp;&amp;n?n:all;
+ let w=Math.round(13.4*({Lille:21,Mellem:28,Stor:35}[s.size]||+s.pct)),h=Math.round(w*.82),x=s.pos.includes('venstre')?22:1318-w,y=s.pos.startsWith('Neder')?1048-h:22;
+ if(s.pos==='Fri placering'){x=clamp(s.xy[0],8,1332-w);y=clamp(s.xy[1],8,1062-h)}
+ let v=view(target,w,h,custom?s.detail:1,custom?s.shift:[0,0]);inset={x,y,w,h,v};
+ let [u,t]=v.at(p),r=+s.radius,orange='#f58b1b',area=s.kind==='Fremhævet kommune',rect=s.kind==='Hovedkortets udsnit',color=(area||s.tint)&amp;&amp;n?n:'';
+ if(rect&amp;&amp;!custom){
+ let f=mainMap(),q=f.inv([670,535]),k=Math.min(v.k,.90*f.k*Math.min(w/1340,h/1070)),cx=clamp(v.inv([w/2,h/2])[0],q[0]+670/f.k-.47*w/k,q[0]-670/f.k+.47*w/k),cy=clamp(v.inv([w/2,h/2])[1],q[1]+535/f.k-.47*h/k,q[1]-535/f.k+.47*h/k);
+ v={k,w,h,x:w/2-cx*k,y:h/2-cy*k,at:([a,b])=&gt;[w/2+(a-cx)*k,h/2+(b-cy)*k]};inset.v=v
+ }
+ if(!n&amp;&amp;(current||s.tint||area))warning='Uden for de fem kommuner. Viser et punkt uden kommunefremhævning.';
+ let art='&lt;rect width=&quot;'+w+'&quot; height=&quot;'+h+'&quot; fill=&quot;#d9d8d4&quot;/&gt;'+land(v,color);
+ if(s.places)for(let name of keys){let [a,b]=v.at(anchors[name]);if(!rect&amp;&amp;!area&amp;&amp;Math.abs(a-u)&lt;w*.13+r&amp;&amp;Math.abs(b-t)&lt;r+18)b=t&gt;r+38?t-r-(s.kind==='Positionsmarkør'?3*r+4:5):t+r+18;if(a&gt;30&amp;&amp;a&lt;w-30&amp;&amp;b&gt;15&amp;&amp;b&lt;h-8)art+=txt(a,b,name,Math.max(13,w*.04),600,'#231f20','text-anchor=&quot;middle&quot; paint-order=&quot;stroke&quot; stroke=&quot;#fcf9f4&quot; stroke-width=&quot;3&quot;',w*.26)}
+ let outside=u&lt;0||u&gt;w||t&lt;0||t&gt;h;
+ if(rect){
+ let f=mainMap(),[l,b]=v.at(f.inv([0,0])),k=v.k/f.k;
+ art+='&lt;rect x=&quot;'+l+'&quot; y=&quot;'+b+'&quot; width=&quot;'+1340*k+'&quot; height=&quot;'+1070*k+'&quot; stroke=&quot;#f58b1b&quot; stroke-width=&quot;'+(r/3)+'&quot; fill=&quot;#f58b1b&quot; fill-opacity=&quot;.09&quot;/&gt;';
+ if(l&lt;0||b&lt;0||l+1340*k&gt;w||b+1070*k&gt;h)warning='Rammen går ud over miniaturekortet. Vælg et større udsnit.';
+ }else if(outside){warning='Punktet ligger uden for miniaturekortet. Vælg et større udsnit.';art+=txt(10,h-12,'Uden for udsnit',16,700)}
+ else if(!area||!n){art+='&lt;g transform=&quot;translate('+u+' '+t+')&quot; fill=&quot;'+orange+'&quot; stroke=&quot;#231f20&quot; stroke-width=&quot;2&quot;&gt;'+(s.kind==='Firkant'?'&lt;rect x=&quot;'+(-r)+'&quot; y=&quot;'+(-r)+'&quot; width=&quot;'+2*r+'&quot; height=&quot;'+2*r+'&quot;/&gt;':s.kind==='Positionsmarkør'?'&lt;g transform=&quot;scale('+r/10+')&quot;&gt;&lt;path d=&quot;M0 0Q-12-13-12-20A12 12 0 1 1 12-20Q12-13 0 0Z&quot;/&gt;&lt;circle cy=&quot;-20&quot; r=&quot;4&quot; fill=&quot;white&quot;/&gt;&lt;/g&gt;':'&lt;circle r=&quot;'+r+'&quot;/&gt;')+'&lt;/g&gt;'}
+ if(!warning&amp;&amp;s.icon!=='Ingen'&amp;&amp;s.m[0]&gt;=x&amp;&amp;s.m[0]&lt;=x+w&amp;&amp;s.m[1]&gt;=y&amp;&amp;s.m[1]&lt;=y+h)warning='Miniaturekortet dækker markøren. Flyt kortet.';
+ let responsive=!edit&amp;&amp;!print&amp;&amp;s.hide;
+ return (responsive?'&lt;style&gt;@media screen and (max-width:480px){.kv-small-hide{display:none}}&lt;/style&gt;':'')+'&lt;g '+(responsive?'class=&quot;kv-small-hide&quot; ':'')+(edit?'data-k=&quot;inset&quot; cursor=&quot;move&quot; ':'')+'transform=&quot;translate('+x+' '+y+')&quot;&gt;&lt;title&gt;Oversigtskort · '+esc(target)+'&lt;/title&gt;&lt;rect width=&quot;'+w+'&quot; height=&quot;'+h+'&quot; rx=&quot;14&quot; fill=&quot;#d9d8d4&quot; stroke=&quot;'+(s.frame?'#fcf9f4':'none')+'&quot; stroke-width=&quot;11&quot;/&gt;&lt;svg width=&quot;'+w+'&quot; height=&quot;'+h+'&quot; overflow=&quot;hidden&quot; style=&quot;clip-path:inset(0 round 14px)&quot;&gt;'+art+'&lt;/svg&gt;&lt;rect width=&quot;'+w+'&quot; height=&quot;'+h+'&quot; rx=&quot;14&quot; fill=&quot;none&quot; stroke=&quot;'+(s.frame?'#928b81':'none')+'&quot; stroke-width=&quot;2&quot;/&gt;&lt;/g&gt;'
+}
+const old=()=&gt;({title:'Brogade lukker ved åen',legend:'Den markerede strækning er spærret for biler',tag:'Lukket ved broen',icon:'Advarsel',color:'#f58b1b',names:true,note:'Placeringen er omtrentlig',road:'0',points:[],m:[702,567],b:[67,-117],labels:roads.map(r=&gt;r.slice(2))});
+const init=()=&gt;({...old(),guide:true,showBadge:false,badge:&quot;Overblik&quot;,badgeSize:24,showTitle:true,titleSize:59,showLegend:true,legendSize:31,focus:null,privacy:&quot;Præcis placering&quot;,route:&quot;&quot;,streetId:'',span:1550,high:true,title:'Syd- og Vestsjælland',legend:'Udvalgte kommunegrænser · 2014',tag:'',icon:'Ingen',road:'-1',area:all,zoom:1,m:view(all,1340,1070).at(anchors.Næstved),geoLabels:keys.map(n=&gt;[...anchors[n]]),mini:false,extent:all,center:'Næstved',detail:1,shift:[0,0],pos:'Øverst til højre',xy:[920,22],size:'Mellem',pct:28,kind:'Cirkel',radius:10,frame:true,places:false,tint:false,hide:false});
+let s=/*STATE*/{&quot;title&quot;:&quot;Syd- og Vestsjælland&quot;,&quot;legend&quot;:&quot;Udvalgte kommunegrænser · 2014&quot;,&quot;tag&quot;:&quot;&quot;,&quot;icon&quot;:&quot;Ingen&quot;,&quot;color&quot;:&quot;#f58b1b&quot;,&quot;names&quot;:true,&quot;note&quot;:&quot;Placeringen er omtrentlig&quot;,&quot;road&quot;:&quot;-1&quot;,&quot;points&quot;:[],&quot;m&quot;:[665.2118521415998,471.44303735575977],&quot;b&quot;:[67,-117],&quot;labels&quot;:[[544,563],[269,387],[608,218],[720,746],[823,356],[1128,687]],&quot;guide&quot;:true,&quot;showBadge&quot;:false,&quot;badge&quot;:&quot;Overblik&quot;,&quot;badgeSize&quot;:24,&quot;showTitle&quot;:true,&quot;titleSize&quot;:59,&quot;showLegend&quot;:true,&quot;legendSize&quot;:31,&quot;focus&quot;:null,&quot;privacy&quot;:&quot;Præcis placering&quot;,&quot;route&quot;:&quot;&quot;,&quot;streetId&quot;:&quot;&quot;,&quot;span&quot;:1550,&quot;high&quot;:true,&quot;area&quot;:&quot;Alle fem kommuner&quot;,&quot;zoom&quot;:1,&quot;geoLabels&quot;:[[1630,7080],[3300,5940],[4720,7960],[6590,8040],[5940,10380]],&quot;mini&quot;:false,&quot;extent&quot;:&quot;Alle fem kommuner&quot;,&quot;center&quot;:&quot;Næstved&quot;,&quot;detail&quot;:1,&quot;shift&quot;:[0,0],&quot;pos&quot;:&quot;Øverst til højre&quot;,&quot;xy&quot;:[920,22],&quot;size&quot;:&quot;Mellem&quot;,&quot;pct&quot;:28,&quot;kind&quot;:&quot;Cirkel&quot;,&quot;radius&quot;:10,&quot;frame&quot;:true,&quot;places&quot;:false,&quot;tint&quot;:false,&quot;hide&quot;:false},drag,topY,bx,by,bw;
+const paper=$('paper'),ctx=document.createElement('canvas').getContext('2d');
+function width(t,n){ctx.font='bold '+n+'px sans-serif';return ctx.measureText(t).width}
+function txt(x,y,t,n,b=400,c='#231f20',extra='',max=1280){return '&lt;text x=&quot;'+x+'&quot; y=&quot;'+y+'&quot; font-size=&quot;'+Math.min(n,n*max/Math.max(1,width(t,n)))+'&quot; font-weight=&quot;'+b+'&quot; fill=&quot;'+c+'&quot; '+extra+'&gt;'+esc(t)+'&lt;/text&gt;'}
+const clamp=(x,l,h)=&gt;Math.max(l,Math.min(h,x));
+function renderMap(edit=false,print=false,interactive=false){
+let c=s.color,[a,b]=s.m;
+let locator=overview(edit,print),out='';
+topY=28;
+if(s.badge){
+ const n=s.badgeSize,h=Math.ceil(n*1.25)+14,w=Math.min(1340,Math.ceil(Math.max(width(s.badge,n)*1.1,Array.from(s.badge).reduce((a,c)=&gt;a+(/[MWÆØÅA-Z]/.test(c)?.79:.46)*n,0)))+40);
+ out+='&lt;rect x=&quot;34&quot; y=&quot;'+topY+'&quot; width=&quot;'+w+'&quot; height=&quot;'+h+'&quot; rx=&quot;6&quot; fill=&quot;#231f20&quot;/&gt;'+txt(54,topY+h/2+n*.34,s.badge,n,700,'#fcf9f4','',w-40);
+ topY+=h+14
+}
+function paragraph(value,size,bold,color){
+ if(!value)return;
+ let line='';
+ function put(){out+=txt(34,topY+size,line,size,bold,color,'',1324);topY+=Math.ceil(size*1.22)}
+ for(let word of value.split(/\s+/)){
+  if(line&amp;&amp;width(line+word,size)&gt;1310){line=line.trimEnd();put();line=''}
+  for(let char of word){
+   if(line&amp;&amp;width(line+char,size)&gt;1310){put();line=''}
+   line+=char
+  }
+  line+=' '
+ }
+ line=line.trimEnd();if(line)put();topY+=8
+}
+paragraph(s.title,s.titleSize,750,'#231f20');
+paragraph(s.legend,s.legendSize,400,'#363330');
+if(out)topY+=10;
+out+='&lt;svg x=&quot;34&quot; y=&quot;'+topY+'&quot; width=&quot;1340&quot; height=&quot;1070&quot; overflow=&quot;hidden&quot; ' +(interactive?'id=&quot;window&quot; tabindex=&quot;0&quot;':'')+'&gt;'+(interactive?'&lt;g id=&quot;drawing&quot;&gt;':'');if(demo()){out+='&lt;rect width=&quot;1340&quot; height=&quot;1070&quot; fill=&quot;#f8f2e8&quot;/&gt;'+landscape+'&lt;g fill=&quot;none&quot; stroke=&quot;#dcd4c8&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;'+minor+'&quot;/&gt;';
+for(let r of roads)out+='&lt;path stroke=&quot;#c9bfb1&quot; stroke-width=&quot;19&quot; d=&quot;'+r[1]+'&quot;/&gt;&lt;path stroke=&quot;white&quot; stroke-width=&quot;14&quot; d=&quot;'+r[1]+'&quot;/&gt;';
+out+='&lt;/g&gt;'}else out+=s.focus?region(edit,interactive):region(edit,interactive).replaceAll('data-title=',interactive?'tabindex=&quot;0&quot; role=&quot;button&quot; data-title=':'data-title=');out+='&lt;g fill=&quot;none&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;';let d=demo()&amp;&amp;s.road&gt;=0?roads[s.road][1]:s.road==='-2'&amp;&amp;s.points.length?'M'+s.points.join(' '):'';
+if(d)out+='&lt;path stroke=&quot;white&quot; stroke-width=&quot;20&quot; d=&quot;'+d+'&quot;/&gt;&lt;path stroke=&quot;'+c+'&quot; stroke-width=&quot;13&quot; d=&quot;'+d+'&quot;/&gt;';
+out+='&lt;/g&gt;';
+if(edit&amp;&amp;s.road==='-2')for(let [x,y] of s.points)out+='&lt;circle cx=&quot;'+x+'&quot; cy=&quot;'+y+'&quot; r=&quot;9&quot; stroke=&quot;'+c+'&quot; stroke-width=&quot;4&quot; fill=&quot;white&quot;/&gt;';
+if(demo()&amp;&amp;s.names)roads.forEach(([n],i)=&gt;{if(i!=s.road)out+=txt(...s.labels[i],n,25,600,'#363330','text-anchor=&quot;middle&quot; font-style=&quot;normal&quot; stroke=&quot;white&quot; stroke-width=&quot;5&quot; paint-order=&quot;stroke&quot; '+(edit?'cursor=&quot;move&quot; data-k=&quot;'+i+'&quot;':''))});
+if(demo())out+=txt(1163,455,'Fjorden',30,500,'#363330')+txt(49,1020,'FJORDBY',36,700,'#363330','letter-spacing=&quot;5&quot;');
+if(s.icon!=='Ingen'){
+bw=Math.min(760,width(s.tag,28)+44);bx=clamp(a+s.b[0],4,1336-bw);by=clamp(b+s.b[1],31,1039);
+if(s.b[0]===40&amp;&amp;a+40+bw&gt;1336)bx=Math.max(4,a-bw-40);
+out+='&lt;g fill=&quot;#231f20&quot;&gt;';
+if(s.tag)out+='&lt;path stroke=&quot;'+c+'&quot; stroke-width=&quot;4&quot; d=&quot;M'+a+' '+b+'L'+(bx+bw/2)+' '+by+'&quot;/&gt;&lt;g '+(edit?'cursor=&quot;move&quot; data-k=&quot;box&quot;':'')+'&gt;&lt;rect x=&quot;'+bx+'&quot; y=&quot;'+(by-28)+'&quot; width=&quot;'+bw+'&quot; height=&quot;56&quot; rx=&quot;10&quot;/&gt;'+txt(bx+22,by+10,s.tag,28,700,'white','',bw-44)+'&lt;/g&gt;';
+out+='&lt;g '+(interactive?'role=&quot;button&quot; tabindex=&quot;0&quot; data-title=&quot;'+esc(s.tag||s.title||'Markør')+'&quot; ':'')+'fill=&quot;'+c+'&quot; transform=&quot;translate('+a+' '+b+')&quot; stroke=&quot;white&quot; stroke-width=&quot;5&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;circle r=&quot;26&quot;/&gt;&lt;path stroke=&quot;'+(c==='#f58b1b'?'#231f20':'white')+'&quot; stroke-width=&quot;3.5&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot; d=&quot;'+({Bil:'M-16 5V-2L-10-12H10L16-2V6H-16ZM-14-2H14M-10 6V10M10 6V10M-10 2h2M8 2h2',Punkt:'M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',Advarsel:'M0-15L16 12H-16ZM0-5V2M0 7v1'})[s.icon]+'&quot;/&gt;&lt;/g&gt;&lt;/g&gt;'}
+out+=(interactive?'&lt;/g&gt;':'')+locator+'&lt;/svg&gt;';
+if(s.focus){out+=txt(35,topY+1108,s.note,22,500,'#363330')+'&lt;a href=&quot;https://www.openstreetmap.org/copyright&quot; target=&quot;_blank&quot;&gt;'+txt(35,topY+1140,'© OpenStreetMap-bidragydere · ODbL 1.0 · openstreetmap.org/copyright · '+(loaded?.date||''),22,500,'#363330')+'&lt;/a&gt;'}out+=(s.focus?'':txt(35,topY+1125,s.note,26,500,'#363330'))+(demo()?txt(35,topY+1170,'Kortværk · Fiktive vejforløb',24):txt(35,topY+1170,source,23,500,'#363330','',1150)+'&lt;a href=&quot;'+license+'&quot; target=&quot;_blank&quot;&gt;'+txt(1230,topY+1170,'Vilkår ↗',22,600)+'&lt;/a&gt;');
+return '&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;100%&quot; viewBox=&quot;0 0 1408 '+(topY+1205)+'&quot; style=&quot;display:block;width:100%;height:auto&quot; font-family=&quot;sans-serif&quot; role=&quot;'+(interactive?'group':'img')+'&quot;  aria-label=&quot;'+esc([demo()?'Demo':s.area,s.badge,s.title,s.legend,s.icon==='Ingen'?'':s.tag,s.note].join('. '))+'&quot;&gt;&lt;rect width=&quot;100%&quot; height=&quot;100%&quot; fill=&quot;#fcf9f4&quot;/&gt;'+out+'&lt;/svg&gt;'}
+let tracing=false,historyBack=[],historyNext=[],lastKey='',lastTime=0;
+function record(k=''){
+ let now=Date.now();
+ if(!k||k!==lastKey||now-lastTime&gt;650)historyBack.push(JSON.stringify(s));
+ lastKey=k;lastTime=now;historyNext=[];if(historyBack.length&gt;80)historyBack.shift()
+}
+function restore(from,to){if(!from.length)return;to.push(JSON.stringify(s));s=JSON.parse(from.pop());lastKey='';drag=null;tracing=false;sync()}
+$('undo').onclick=()=&gt;restore(historyBack,historyNext);
+$('redo').onclick=()=&gt;restore(historyNext,historyBack);
+$('mobile').onclick=()=&gt;{mobile=!mobile;paper.style.maxWidth=mobile?'375px':'';$('mobile').textContent=mobile?'Vis desktop':'Vis mobil';show()};
+$('home').onclick=()=&gt;{record();s.pos='Øverst til højre';s.xy=[920,22];sync()};
+$('road').add(new Option('Ingen fremhævelse','-1'));
+roads.forEach(([n],i)=&gt;$('road').add(new Option(n,i)));
+$('road').add(new Option('Egen strækning','-2'));
+for(let [id,x,y] of [['west',-1,0],['east',1,0],['north',0,-1],['south',0,1]])$(id).onclick=()=&gt;{record();s.shift=[s.shift[0]+x*300/s.detail,s.shift[1]+y*300/s.detail];show()};
+function restricted(){return !!s.focus&amp;&amp;s.privacy!=='Præcis placering'}
+function show(){
+ for(let name of ['badge','title','legend']){
+  $(name+'Options').hidden=!s['show'+name[0].toUpperCase()+name.slice(1)];
+  $(name+'Value').textContent=s[name+'Size']+' px';
+ }
+ 
+ let locked=restricted();$('protect').hidden=!locked;
+ for(let id of ['title','legend','note','tag','icon','zoom','span','trace','high'])$(id).disabled=locked;
+ if(locked)tracing=false;
+ let display=locked?safeState(s):s;
+ for(let id of ['title','legend'])if($(id).value!==display[id])$(id).value=display[id];
+  $('streetTools').hidden=!s.focus;$('streetUI').hidden=demo();
+ paper.innerHTML=draw(true);
+ $('geoUI').hidden=demo();$('fake').hidden=!demo();$('controls').hidden=!s.mini;
+ $('custom').hidden=s.extent!=='Selvvalgt udsnit';$('manual').hidden=s.size!=='Manuel';
+ $('warn').textContent=warning;$('caption').textContent=demo()?'Fjordby · Demo':s.area;
+ $('trace').textContent=tracing?'Færdig':'Tegn strækning';
+ $('status').textContent=locked?'Forhåndsvisning uden præcist punkt':tracing?'Klik langs strækningen og vælg Færdig':'Klik på kortet for at placere markøren';
+ $('undo').disabled=!historyBack.length;$('redo').disabled=!historyNext.length;
+ if(!demo()){
+ let p=locationPoint(),n=which(p);
+ $('readout').textContent=(s.icon==='Ingen'?'Kortcentrum · ':'')+(n?n+' Kommune':'Uden for de fem kommuner eller ved kysten');
+ $('lat').value=(56-p[1]/11132).toFixed(5);$('lon').value=(11+p[0]/6360).toFixed(5)
+ }
+}
+function sync(){for(let k in s){let el=$(k);if(el)el[typeof s[k]==='boolean'?'checked':'value']=s[k]}show()}
+function reframe(k,val){
+ let prev=demo(),v=prev?null:mainMap(),m=v?v.inv(s.m):null,line=v?s.points.map(v.inv):[];
+ s[k]=val;if(k==='area'){if(s.focus){s.icon='Ingen';s.note='';s.tag='';s.points=[];line=[];s.road='-1';s.title='Syd- og Vestsjælland';s.legend='Udvalgte kommunegrænser · 2014'}s.focus=null;s.route='';s.streetId='';s.zoom=1;}
+ if(prev!==demo()){let n=demo()?old():init();for(let key of ['title','legend','icon','tag','road','m','b','points','note'])s[key]=n[key];if(demo())return;m=anchors[s.area]||anchors.Næstved}
+ let f=mainMap(),[x,y]=f.at(m);
+ if(x&lt;26||x&gt;1314||y&lt;26||y&gt;1044){s.icon='Ingen';s.m=[670,535];$('help').textContent='Markøren er uden for udsnittet. Klik for at vælge en ny placering.'}else s.m=[x,y];
+ if(s.icon==='Ingen')s.m=[670,535];s.points=line.map(f.at)
+}
+document.querySelector('aside').oninput=e=&gt;{
+ let el=e.target,k=el.id;if(!Object.hasOwn(s,k))return;
+ let val=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;
+ record(el.type==='range'||el.tagName==='INPUT'&amp;&amp;el.type!=='checkbox'?k:'');
+ if(k==='area'||k==='zoom'||k==='span'){tracing=false;reframe(k,val);sync();return}
+ s[k]=val;
+ if(k==='center')s.shift=[0,0];
+ if(k==='road'){tracing=false;s.legend=$('legend').value=s.road==='-2'?'Valgt strækning':s.road&lt;0?'':'Den markerede vej er '+roads[s.road][0]}
+ show()
+};
+$('locate').onclick=()=&gt;{
+ let p=[(Number($('lon').value.replace(',','.'))-11)*6360,(56-Number($('lat').value.replace(',','.')))*11132];
+ if(!which(p)&amp;&amp;!loaded){$('readout').textContent='Koordinaterne ligger ikke inden for de fem forenklede kommunegrænser.';return}
+ if(loaded){$('streetSearch').value=$('lat').value.replace(',','.')+', '+$('lon').value.replace(',','.');findStreet();return}record();let [x,y]=mainMap().at(p);
+ if(x&lt;30||x&gt;1310||y&lt;30||y&gt;1040)reframe('area',all);
+ s.m=mainMap().at(p);if(s.icon==='Ingen')s.icon='Punkt';sync()
+};
+$('trace').onclick=()=&gt;{if(!tracing){record();if(s.road!=='-2'){s.points=[];s.legend='Valgt strækning'}s.road='-2'}tracing=!tracing;sync()};
+$('reset').onclick=()=&gt;{record();tracing=false;s=init();sync()};
+function point(e){let r=paper.getBoundingClientRect();return [Math.round((e.clientX-r.left)*1408/r.width)-34,Math.round((e.clientY-r.top)*1408/r.width)-topY]}
+paper.onpointerdown=e=&gt;{
+ let [x,y]=point(e);if(x&lt;0||x&gt;1340||y&lt;0||y&gt;1070)return;
+ let k=e.target.closest('[data-k]')?.dataset.k??'marker';if(restricted()&amp;&amp;k!=='inset')return;record();
+ if(k==='inset'){drag={k,dx:inset.x-x,dy:inset.y-y,x,y,shift:s.shift,pan:e.shiftKey&amp;&amp;s.extent==='Selvvalgt udsnit'};paper.setPointerCapture(e.pointerId);return}
+ if(tracing){s.points.push([x,y]);show();return}
+ if(k==='marker'&amp;&amp;s.icon==='Ingen')s.icon=$('icon').value='Punkt';
+ let [u,v]=k==='box'?[bx,by]:k==='marker'?[x,y]:demo()?s.labels[k]:mainMap().at(s.geoLabels[k]);
+ drag={k,dx:u-x,dy:v-y};paper.setPointerCapture(e.pointerId);move(e)
+};
+function move(e){if(!drag)return;let {k,dx,dy}=drag,[x,y]=point(e);
+ if(k==='inset'){
+ if(drag.pan)s.shift=[drag.shift[0]-(x-drag.x)/inset.v.k,drag.shift[1]-(y-drag.y)/inset.v.k];
+ else{s.pos=$('pos').value='Fri placering';s.xy=[x+dx,y+dy]}show();return}
+ x+=dx;y+=dy;
+ if(k==='box')s.b=[x-s.m[0],y-s.m[1]];
+ else if(k==='marker')s.m=[clamp(x,30,1310),clamp(y,30,1040)];
+ else if(!demo())s.geoLabels[k]=mainMap().inv([clamp(x,90,1250),clamp(y,30,1050)]);
+ else {let r=width(roads[k][0],25)/2;s.labels[k]=[clamp(x,r,1340-r),clamp(y,27,1058)]}
+ show()}
+paper.onpointermove=move;paper.onlostpointercapture=paper.onpointerup=paper.onpointercancel=()=&gt;drag=null;
+let byHouse=new Map(),byPost=new Map(),byRoute=new Map(),byStreet=new Map();
+function routeKey(v){return v.toUpperCase().replace(/^RUTE\s*/,'').replace(/\s/g,'')}
+function indexExtra(db){
+ byHouse.clear();byPost.clear();byRoute.clear();byStreet.clear();
+ for(let d of directory)byStreet.set(d.id,d);
+ for(let way of ways)for(let ref of way.refs.split(/[;,]/)){
+  let key=routeKey(ref.trim());if(!key)continue;
+  if(!byRoute.has(key))byRoute.set(key,[]);
+  byRoute.get(key).push(way)
+ }
+ for(let a of db.houses||[]){
+  const d=byStreet.get(a[0]+' · '+a[1]);if(d){for(let word of [a[3],a[4]])if(word&amp;&amp;!d.norm.includes(clean(word)))d.norm+=' '+clean(word)}
+  let k=clean(a[1])+'|'+clean(a[2]);
+  if(!byHouse.has(k))byHouse.set(k,[]);
+  byHouse.get(k).push(a);
+  if(/^\d{4}$/.test(a[3])){
+   if(!byPost.has(a[3]))byPost.set(a[3],[]);
+   byPost.get(a[3]).push(a)
+  }
+ }
+}
+function convertHomes(district,features){
+ const result=[],used=new Set();
+ for(let f of features){
+  let t=f.tags||{},p=f.center||f;
+  if(!t['addr:street']||!t['addr:housenumber']||!Number.isFinite(p.lon)||!Number.isFinite(p.lat))continue;
+  let row=[district,t['addr:street'],t['addr:housenumber'],t['addr:postcode']||'',t['addr:city']||'',Math.round((p.lon-11)*63600),Math.round((56-p.lat)*111320),f.center?1:0];
+  let k=row.slice(1,7).join('|');if(!used.has(k)){used.add(k);result.push(row)}
+ }
+ return result
+}
+function envelope(pts){
+ let x=Infinity,y=Infinity,u=-Infinity,v=-Infinity;
+ for(let [a,b] of pts){x=Math.min(x,a);y=Math.min(y,b);u=Math.max(u,a);v=Math.max(v,b)}
+ return {focus:[(u+x)/2,(y+v)/2],span:Math.max(950,(u-x)*14,(v-y)*17)}
+}
+function openResult(item){
+ const msg=$('searchMsg');
+ if(item.home){
+  let [district,street,no,zip,city,x,y,center]=item.home;
+  let d=byStreet.get(district+' · '+street)||directory.find(e=&gt;e.district===district&amp;&amp;clean(e.name)===clean(street));
+  focusRoad(d,[x/10,y/10]);s.title=street;s.area=district;s.legend=[zip,city||district].filter(Boolean).join(' ');s.note=center?'Omtrentligt bygningsmidtpunkt fra OpenStreetMap':'Adressepunkt fra OpenStreetMap';
+  msg.textContent='Valgt i editoren · '+[street,no,zip,city].join(' ')+(center?' · Bygningsmidtpunkt, ikke nødvendigvis indgangen.':'')+(!d?' · Vejlinje mangler.':'');
+  if(!d&amp;&amp;s.privacy==='Kun vej')s.privacy='Omtrentlig placering';
+  sync();return
+ }
+ if(item.post){
+   focusRoad({items:[],name:'Postnummer '+item.post,district:all,id:''},item.bounds.focus);
+   Object.assign(s,item.bounds,{icon:'Ingen',legend:'Udsnit omkring registrerede adresser',note:'Postnummergrænser er ikke vist',privacy:'Præcis placering'});sync();
+   msg.textContent=item.count+' adressepunkter i det valgte område. Viser deres geografiske udstrækning.';return
+ }
+ focusRoad(item);s.route=item.route||'';if(s.route){s.legend='Registrerede strækninger i '+(item.district===all?'de fem kommuner':item.district+' Kommune');s.note='Vejnumre fra OpenStreetMap · Enkelte strækninger kan mangle'}
+ msg.textContent=item.items.length+' vejstykker fundet.';sync()
+}
+function extraSearch(val,filter,msg){
+ const showResults=(rows,message)=&gt;{
+  lastResults=rows;msg.textContent=rows.length?rows.length+' match. Vælg et resultat.':message;
+  $('matches').innerHTML=rows.slice(0,60).map((w,i)=&gt;'&lt;button data-row=&quot;'+i+'&quot;&gt;'+esc(w.name)+'&lt;small&gt;'+esc(w.detail)+'&lt;/small&gt;&lt;/button&gt;').join('');
+  return true
+ };
+ if(/^\d{4}$/.test(val)){
+  let homes=(byPost.get(val)||[]).filter(a=&gt;!filter||a[0]===filter);
+  if(!homes.length)return showResults([],'Intet postnummer i adresseudtrækket. Kontrollér kommunen og datagrundlaget.');
+  openResult({post:val,count:homes.length,bounds:envelope(homes.map(a=&gt;[a[5]/10,a[6]/10]))});return true
+ }
+ if(/^(?:rute\s*)?(?:[eom]\s*)?\d{1,3}$/i.test(val)){
+  let route=routeKey(val),items=(byRoute.get(route)||[]).filter(a=&gt;!filter||a.district===filter);
+  if(!items.length)return showResults([],'Ingen vejstykker med dette rutenummer. Prøv vejnavnet.');
+  openResult({route,items,id:'rute:'+route,name:/^\d/.test(route)?'Rute '+route:route,district:filter||all});return true
+ }
+ let m=val.match(/^(.+?)\s+(\d{1,4}(?:\s?[a-zæøå](?=\s|,|$))?)(?:[\s,]+(.*))?$/i);
+ if(!m||/^\d{4}$/.test(m[2])&amp;&amp;!m[3]&amp;&amp;!byHouse.has(clean(m[1])+'|'+m[2]))return false;
+ let tail=(m[3]||'').split(/[ ,]+/).map(clean).filter(Boolean);
+ let list=(byHouse.get(clean(m[1])+'|'+clean(m[2]))||[]).filter(a=&gt;(!filter||a[0]===filter)&amp;&amp;tail.every(w=&gt;clean(a[0]+a[3]+a[4]).includes(w)));
+ if(!list.length&amp;&amp;directory.some(a=&gt;clean(a.name)===clean(val)))return false;
+ return showResults(list.map(a=&gt;({home:a,name:a[1]+' '+a[2],detail:[a[3],a[4],a[0]+' Kommune',a[7]?'Bygningsmidtpunkt':'Adressepunkt'].filter(Boolean).join(' · ')})),loaded.houses?.length?'Husnummeret findes ikke i udtrækket. Søg på vejnavnet alene eller indsæt koordinater.':'Ingen adresser indlæst. Hent adressedata eller brug koordinater.')
+}
+function publicState(input){
+ const visible={...safeState(input)};
+ for(let key of ['badge','title','legend']){
+  visible[key]=input['show'+key[0].toUpperCase()+key.slice(1)]?visible[key].trim():''
+ }
+ return visible
+}
+function safeState(input){
+ if(!input.focus||input.privacy==='Præcis placering')return input;
+ let copy={...input,points:[],road:'-1',b:[45,-55],m:[670,535],tag:'',zoom:1,geoLabels:keys.map(n=&gt;anchors[n]),note:'Placeringen er omtrentlig'};
+ let d=byStreet.get(input.streetId),items=input.route?(byRoute.get(input.route)||[]).filter(w=&gt;input.area===all||w.district===input.area):d?.items;
+ copy.title=input.route?input.route:d?.name||'Omtrentlig placering';
+ copy.legend=input.area+(input.area===all?'':' Kommune');
+ if(input.privacy==='Kun vej'&amp;&amp;items?.length){
+  Object.assign(copy,envelope(items.flatMap(w=&gt;w.pts)),{icon:'Ingen',high:true,note:'Kun vejforløbet er vist'});
+ }else{
+  let pt=locationPoint();
+  copy.focus=pt.map(v=&gt;Math.floor(v/100)*100+50);
+  copy.title=&quot;Omtrentlig placering&quot;;copy.privacy=&quot;Omtrentlig placering&quot;;copy.span=3500;copy.icon='Ingen';copy.high=false;copy.note='Det markerede felt er ca. 1 × 1 km';
+ }
+ return copy
+}
+function draw(edit=false,print=false,interactive=false){
+ let before=s;
+ try{s=publicState(before);return renderMap(edit,print,interactive)}finally{s=before}
+}
+
+const pack=/*DB*/null/*ENDDB*/;
+let loaded=pack,ways=[],directory=[],lastResults=[];
+function unpack(db){
+ let groups=new Map();ways=[];directory=[];
+ for(let [district,name,kind,coords,refs=''] of db.rows){
+  let pts=[];for(let i=0;i&lt;coords.length;i+=2)pts.push([coords[i]/10,coords[i+1]/10]);
+  let xs=pts.map(p=&gt;p[0]),ys=pts.map(p=&gt;p[1]),box=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  let id=district+' · '+name,way={district,name,kind,box,pts,id,refs};ways.push(way);
+  if(!name)continue;
+  if(!groups.has(id))groups.set(id,{id,district,name,norm:clean(name+' '+district),items:[]});
+  groups.get(id).items.push(way)
+ }
+ directory=[...groups.values()].sort((a,b)=&gt;a.name.localeCompare(b.name,'da'));
+ indexExtra(db);$('dbstatus').textContent=(db.houses||[]).length.toLocaleString('da-DK')+' adresser · '+directory.length.toLocaleString('da-DK')+' vejnavne fordelt på fem kommuner · '+db.date;
+ $('getdb').hidden=true;$('saveDb').hidden=false;
+}
+function clean(v){return v.toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/w/g,'v').replace(/th/g,'t').replace(/[^a-z0-9]/g,'')}
+function parsePosition(raw){
+ let v=raw.trim();try{v=decodeURIComponent(v)}catch{}
+ let m=v.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/)||v.match(/(?:[?&amp;](?:q|query|ll)=|@|^|\/place\/)(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*\+?(-?\d{1,3}(?:\.\d+)?)(?:$|[^.\d])/i);
+ let dk=v.match(/^(\d\d,\d+)\s*[; ]\s*(\d\d,\d+)$/);if(dk)m=dk.map(x=&gt;x.replace(',','.'));
+ if(!m)return null;
+ return [(Number(m[2])-11)*6360,(56-Number(m[1]))*11132]
+}
+function nearest(p){
+ let match=null,best=Infinity;
+ for(let a of ways){
+  if(!a.name)continue;
+  let [l,t,r,b]=a.box;
+  if(p[0]&lt;l-best||p[0]&gt;r+best||p[1]&lt;t-best||p[1]&gt;b+best)continue;
+  for(let i=1;i&lt;a.pts.length;i++){
+   let [x,y]=a.pts[i-1],[u,v]=a.pts[i],dx=u-x,dy=v-y,j=clamp(((p[0]-x)*dx+(p[1]-y)*dy)/(dx*dx+dy*dy||1),0,1);
+   let dist=Math.hypot(p[0]-x-j*dx,p[1]-y-j*dy);
+   if(dist&lt;best){match=a;best=dist}
+  }
+ }
+ return {match,meters:Math.round(best*10)}
+}
+function roadView(){
+ let [cx,cy]=s.focus,k=1340/(s.span/10)*s.zoom;
+ return {x:670-cx*k,y:535-cy*k,k,w:1340,h:1070,at:([x,y])=&gt;[670+(x-cx)*k,535+(y-cy)*k],inv:([x,y])=&gt;[cx+(x-670)/k,cy+(y-535)/k]}
+}
+function focusRoad(entry,p=null){
+ let items=entry?.items||[],a=items.flatMap(w=&gt;w.pts),l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+ for(let [x,y] of a){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+ record();tracing=false;
+ s.route='';s.privacy=p?'Omtrentlig placering':'Præcis placering';s.area=entry?.district||which(p)||all;s.zoom=1;s.focus=p||[(l+r)/2,(t+b)/2];s.span=p?1550:Math.max(950,(r-l)*14,(b-t)*17);
+ s.streetId=entry?.id||'';s.road='-1';s.points=[];s.m=[670,535];s.icon=p?'Punkt':'Ingen';s.b=[50,-48];s.tag='';
+ s.title=entry?.name||'Valgt position';s.legend=s.area+(s.area===all?'':' Kommune');s.note=p?'Punktet viser de indtastede koordinater':'Udvalgte veje i området';s.high=true;
+ $('matches').innerHTML='';sync()
+}
+function findStreet(){
+ lastResults=[];let val=$('streetSearch').value.trim(),p=parsePosition(val),msg=$('searchMsg');$('matches').innerHTML='';
+ if(!val){msg.textContent='Skriv et vejnavn eller indsæt koordinater.';return}
+ if(p){
+  let {match,meters}=nearest(p);
+  if(!loaded){msg.textContent='Hent vejnettet for at se nærmeste vej. Brug felterne under Hovedkort for en position alene.';return}if(!Number.isFinite(p[0]+p[1])||!which(p)&amp;&amp;(!match||meters&gt;100)){msg.textContent='Punktet ligger uden for de fem kommuner eller ved en usikker grænse.';return}
+  let entry=match&amp;&amp;meters&lt;=350?directory.find(e=&gt;e.id===match.id):null;
+  focusRoad(entry,p);msg.textContent=entry?'Nærmeste navngivne vej er '+entry.name+' (ca. '+meters+' m). Kontrollér selv vejvalget.':'Ingen navngiven vej fundet inden for 350 m.';return
+ }
+ if(/https?:|^\d{2}[.,]/i.test(val)){msg.textContent='Indsæt breddegrad og længdegrad, fx 55.232, 11.737. Korte Maps-links indeholder ikke koordinater.';return}
+ if(!loaded){msg.textContent='Hent veje og adresser først.';return}
+ if(extraSearch(val,$('district').value,msg))return;
+ let parts=val.toLowerCase().replace(/kommune/g,'').split(/[ ,]+/).map(clean).filter(Boolean),f=$('district').value;
+ lastResults=directory.filter(d=&gt;(!f||d.district===f)&amp;&amp;parts.every(w=&gt;d.norm.includes(w)));
+ lastResults.sort((a,b)=&gt;Number(clean(b.name)===clean(val))-Number(clean(a.name)===clean(val))||Number(b.norm.startsWith(parts[0]))-Number(a.norm.startsWith(parts[0])));
+ msg.textContent=lastResults.length?lastResults.length+' match. Vælg et vejnavn.' : 'Intet match. Prøv færre bogstaver eller brug koordinater.';
+ $('matches').innerHTML=lastResults.slice(0,60).map((w,i)=&gt;'&lt;button data-row=&quot;'+i+'&quot;&gt;'+esc(w.name)+'&lt;small&gt;'+esc(w.district)+' Kommune&lt;/small&gt;&lt;/button&gt;').join('');
+}
+function drawStreets(v,edit,interactive){
+ let [x,y]=v.inv([0,0]),[u,w]=v.inv([1340,1070]),out='',selected='',labels=[],boxes=[],seen=new Set(),span=s.span/s.zoom;
+ let background='&lt;rect width=&quot;1340&quot; height=&quot;1070&quot; fill=&quot;#f8f2e8&quot; '+(interactive?'data-title=&quot;'+esc(s.area)+'&quot;':'')+'/&gt;';
+ const selectedRoad=a=&gt;s.route?(s.area===all||a.district===s.area)&amp;&amp;a.refs.split(/[;,]/).some(v=&gt;routeKey(v.trim())===s.route):a.id===s.streetId;
+ let eligible=ways.filter(a=&gt;a.box[0]&lt;=u&amp;&amp;a.box[1]&lt;=w&amp;&amp;a.box[2]&gt;=x&amp;&amp;a.box[3]&gt;=y&amp;&amp;(selectedRoad(a)||span&lt;=7500||/motorway|trunk|primary|secondary|tertiary/.test(a.kind)));
+ for(let a of eligible){
+  let hot=s.high&amp;&amp;selectedRoad(a),big=/motorway|trunk|primary|secondary|tertiary/.test(a.kind);
+  let d='',prev=null,anchor=null,best=1e9;
+  for(let point of a.pts){
+   let [A,B]=v.at(point).map(Math.round);
+   if(prev){let [C,D]=prev;if(Math.max(A,C)&gt;=0&amp;&amp;Math.min(A,C)&lt;=1340&amp;&amp;Math.max(B,D)&gt;=0&amp;&amp;Math.min(B,D)&lt;=1070){if(!prev[2])d+='M'+C+','+D;d+=' '+A+','+B;prev=[A,B,true]}else prev=[A,B,false]}else prev=[A,B,false];
+   let dist=Math.hypot(A-670,B-535);if(A&gt;150&amp;&amp;A&lt;1190&amp;&amp;B&gt;52&amp;&amp;B&lt;1010&amp;&amp;dist&lt;best){anchor=[A,B];best=dist}
+  }
+  if(!d)continue;
+  let attrs=interactive&amp;&amp;a.name?' data-title=&quot;'+esc(a.name+' · '+a.district)+'&quot; role=&quot;button&quot; tabindex=&quot;0&quot; aria-label=&quot;'+esc(a.name)+'&quot;':'';
+  let path='&lt;path fill=&quot;none&quot; stroke=&quot;'+(hot?s.color:big?'#a29c95':'#cfc9c1')+'&quot; stroke-width=&quot;'+(hot?10:big?4:2.6)+'&quot; d=&quot;'+d+'&quot;'+attrs+'/&gt;';
+  if(hot)selected+=path;else out+=path;
+  if(s.names&amp;&amp;anchor&amp;&amp;a.name&amp;&amp;!seen.has(a.name)&amp;&amp;(big||hot||span&lt;4500)){
+    seen.add(a.name);labels.push({anchor,name:a.name,priority:hot?0:big?1:2})
+  }
+ }
+ let captions='';for(let {anchor:[a,b],name} of labels.sort((a,b)=&gt;a.priority-b.priority)){
+  let r=Math.min(146,width(name,25)/2+7);
+  if(s.mini&amp;&amp;inset&amp;&amp;a+r&gt;inset.x-8&amp;&amp;a-r&lt;inset.x+inset.w+8&amp;&amp;b&gt;inset.y-8&amp;&amp;b&lt;inset.y+inset.h+48)continue;
+  if(boxes.length&gt;=13||boxes.some(([j,k,h])=&gt;Math.abs(a-j)&lt;r+h&amp;&amp;Math.abs(b-k)&lt;61)||s.icon!=='Ingen'&amp;&amp;Math.abs(a-s.m[0])&lt;r+45&amp;&amp;Math.abs(b-s.m[1])&lt;75)continue;
+  boxes.push([a,b,r]);captions+=txt(a,b-10,name,25,600,'#363330','pointer-events=&quot;none&quot; text-anchor=&quot;middle&quot; stroke=&quot;#fcf9f4&quot; stroke-width=&quot;6&quot; paint-order=&quot;stroke&quot;',280)
+ }
+ if(s.privacy==='Omtrentlig placering')background+='&lt;rect x=&quot;478.57&quot; y=&quot;343.57&quot; width=&quot;382.86&quot; height=&quot;382.86&quot; fill=&quot;#F58B1B&quot; fill-opacity=&quot;.26&quot; stroke=&quot;#F58B1B&quot; stroke-width=&quot;6&quot;/&gt;';
+ return background+'&lt;g stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;'+out+selected+'&lt;/g&gt;'+captions
+}
+function roadControls(){
+ $('streetSearch').oninput=()=&gt;{let t=$('streetSearch').value;if(t.length&gt;1&amp;&amp;!/^(rute\s*|[eom]\s*)\d+$/i.test(t)&amp;&amp;!/^[\d\s]|https?:/i.test(t))findStreet();else $('matches').innerHTML=''};
+ $('streetSearch').onkeydown=e=&gt;{if(e.key==='Enter')findStreet()};
+ $('district').onchange=findStreet;$('findStreet').onclick=findStreet;
+ $('matches').onclick=e=&gt;{let b=e.target.closest('[data-row]');if(!b)return;let entry=lastResults[b.dataset.row];$('streetSearch').value=entry.name;openResult(entry)};
+ $('overviewBtn').onclick=()=&gt;{record();s.focus=null;s.route='';s.streetId='';s.road='-1';s.tag='';s.area=all;s.zoom=1;s.note='';s.icon='Ingen';s.title='Syd- og Vestsjælland';s.legend='Udvalgte kommunegrænser · 2014';s.points=[];$('searchMsg').textContent='';$('streetSearch').value='';sync()};
+ $('saveDb').onclick=()=&gt;save(new Blob([packEditor(raw)],{type:'text/html'}),'offline.html');
+ if(loaded){unpack(loaded);if(pack)$('saveDb').hidden=true}
+}
+function convert(name,list){
+ return list.filter(a=&gt;a.tags?.highway&amp;&amp;a.tags.area!=='yes'&amp;&amp;a.geometry?.length&gt;1&amp;&amp;a.geometry.every(p=&gt;Number.isFinite(p?.lat)&amp;&amp;Number.isFinite(p?.lon))).map(a=&gt;[name,a.tags.name||a.tags.ref||'',a.tags.highway,a.geometry.flatMap(p=&gt;[Math.round((p.lon-11)*63600),Math.round((56-p.lat)*111320)]),a.tags.ref||&quot;&quot;])
+}
+function packEditor(h){
+ if(!loaded||pack)return h;
+ let db=JSON.stringify(loaded).replaceAll('&lt;','\\u003c').replaceAll('&gt;','\\u003e');
+ return h.replace('/*DB*/null/*ENDDB*/',()=&gt;db).replace(/\/\*DOWNLOAD\*\/[\s\S]*?\/\*ENDDOWNLOAD\*\//,'').replace('Hent veje og adresser','Veje og adresser indbygget')
+}
+/*DOWNLOAD*/
+const cacheRows={},cacheHouses={};
+async function requestArea(name,clause){
+ const query='[out:json][timeout:120];area[&quot;admin_level&quot;=&quot;7&quot;][&quot;name&quot;=&quot;'+name+' Kommune&quot;](54.8,10.8,55.7,12.7)-&gt;.a;'+clause;
+ let ctrl=new AbortController(),timer=setTimeout(()=&gt;ctrl.abort(),145000);
+ try{
+  let res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:query}),signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!res.ok)throw Error('Overpass svarede '+res.status);
+  let data=await res.json();if(data.remark||!data.elements?.length)throw Error('Ufuldstændigt svar for '+name);
+  return data.elements
+ }finally{clearTimeout(timer)}
+}
+async function getRoads(){
+ let button=$('getdb'),hint=$('dbstatus');button.disabled=true;$('saveDb').hidden=true;
+ try{
+ for(let name of keys){
+  if(cacheRows[name])continue;
+  hint.textContent='Henter veje · '+name+' · '+(keys.indexOf(name)+1)+' af 5';
+  let rows=convert(name,await requestArea(name,'(way(area.a)[highway][name];way(area.a)[highway][ref];way(area.a)[highway~&quot;^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian)(_link)?$&quot;];);out tags geom;'));
+  if(rows.length&lt;100)throw Error('For få vejstykker i '+name);
+  cacheRows[name]=rows
+ }
+ loaded={date:new Date().toISOString().slice(0,10),rows:keys.flatMap(n=&gt;cacheRows[n]),houses:[]};unpack(loaded);button.hidden=false;$('saveDb').hidden=true;
+ for(let name of keys){
+  if(cacheHouses[name])continue;
+  hint.textContent='Henter husnumre · '+name+' · '+(keys.indexOf(name)+1)+' af 5';
+  let homes=convertHomes(name,await requestArea(name,'nwr(area.a)[&quot;addr:housenumber&quot;][&quot;addr:street&quot;];out body center;'));
+  if(!homes.length)throw Error('Ingen adresser i '+name);
+  cacheHouses[name]=homes
+ }
+ loaded.houses=keys.flatMap(n=&gt;cacheHouses[n]);unpack(loaded);sync();if($('streetSearch').value)findStreet()
+ }catch(e){
+ if(loaded){loaded.houses=keys.flatMap(n=&gt;cacheHouses[n]||[]);unpack(loaded);button.hidden=false;$('saveDb').hidden=true}
+ hint.textContent=(loaded?'Vejene er klar. Adresser er kun hentet for '+Object.keys(cacheHouses).length+' af 5 kommuner. ':'')+e.message+'. Vent lidt og prøv igen.';button.textContent='Fortsæt hentning'
+ }finally{button.disabled=false}
+}
+$('getdb').onclick=getRoads;
+/*ENDDOWNLOAD*/
+
+roadControls();sync();
+function editorHTML(){return packEditor(raw).replace(/^let s=\/\*STATE\*\/.*?,drag,topY,bx,by,bw;$/m,()=&gt; 'let s=/*STATE*/'+JSON.stringify(s).replaceAll('&lt;','\\u003c')+',drag,topY,bx,by,bw;')}
+function interactiveReader(){
+ const get=id=&gt;document.getElementById(id),layer=get('drawing'),viewport=get('window'),note=get('result'),initial=note.textContent;
+ let z=1,x=0,y=0,grab,active;
+ const clamp=(n,a,b)=&gt;Math.max(a,Math.min(n,b));
+ function paint(){
+ x=clamp(x,1340*(1-z),0);y=clamp(y,1070*(1-z),0);
+ layer.setAttribute('transform','translate('+x+' '+y+') scale('+z+')');
+ get('out').disabled=z&lt;=1;get('in').disabled=z&gt;=8;
+ viewport.style.touchAction=z&gt;1?'none':'pan-y';viewport.style.cursor=z&gt;1?'grab':'pointer';
+ get('percent').textContent=Math.round(z*100)+'%';
+ }
+ function zoom(mult,u=670,v=535){
+ const next=clamp(z*mult,1,8);x=u-(u-x)*next/z;y=v-(v-y)*next/z;z=next;paint()
+ }
+ function select(el){
+ if(active)active.classList.remove('lit');active=el;
+ if(!el){note.textContent=initial;return}
+ el.classList.add('lit');note.textContent=el.getAttribute('data-title');
+ }
+ get('in').onclick=()=&gt;zoom(1.6);get('out').onclick=()=&gt;zoom(1/1.6);
+ get('reset').onclick=()=&gt;{x=y=0;z=1;select(null);paint()};
+ viewport.onpointerdown=e=&gt;{
+ if(grab||!e.isPrimary||e.button!==0)return;
+ const part=e.target.closest('[data-title]');
+ grab={a:e.clientX,b:e.clientY,x,y,part,moved:false};viewport.setPointerCapture(e.pointerId)
+ };
+ viewport.onpointermove=e=&gt;{
+ if(!grab||!e.isPrimary)return;
+ const dx=e.clientX-grab.a,dy=e.clientY-grab.b;
+ if(Math.hypot(dx,dy)&gt;4)grab.moved=true;
+ if(grab.moved&amp;&amp;z&gt;1){let scale=1408/viewport.ownerSVGElement.getBoundingClientRect().width;x=grab.x+dx*scale;y=grab.y+dy*scale;paint()}
+ };
+ viewport.onpointerup=e=&gt;{if(!grab||!e.isPrimary)return;if(!grab.moved)select(grab.part);grab=null};
+ viewport.onpointercancel=viewport.onlostpointercapture=()=&gt;grab=null;
+ viewport.onkeydown=e=&gt;{
+ let a=e.target.closest('[data-title]');
+ if(a&amp;&amp;['Enter',' '].includes(e.key)){select(a);e.preventDefault();return}
+ if(e.key==='Escape')get('reset').click();else if(e.key==='+')zoom(1.6);else if(e.key==='-')zoom(.625);
+ else if(e.key.startsWith('Arrow')){x+=({ArrowLeft:110,ArrowRight:-110}[e.key]||0);y+=({ArrowUp:110,ArrowDown:-110}[e.key]||0);paint()}else return;
+ e.preventDefault()
+ };
+ get('nav').hidden=false;paint()
+}
+function readerPage(){
+ const svg=draw(false,false,true);
+ return '&lt;!doctype html&gt;&lt;html lang=&quot;da&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;'+esc(publicState(s).title||'Kort')+'&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{background:#fcf9f4;color:#231f20;font:14px system-ui;margin:0}svg{display:block;user-select:none}body&gt;svg{max-width:min(100%,calc((100vh - 106px) * '+(1408/(topY+1205))+'));margin:auto}nav{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid #dcd4c8}nav[hidden]{display:none}button{background:white;border:1px solid #dcd4c8;border-radius:6px;color:inherit;font:600 14px system-ui;min-width:40px;height:40px;cursor:pointer}button:enabled:hover,button:focus-visible{background:#ffdfb6}button:disabled{opacity:.42}#percent{width:53px;text-align:center}#reset{margin-left:auto}#result:empty{display:none}#result{padding:0 12px 10px;margin:0;line-height:1.35;overflow-wrap:anywhere}#drawing text{pointer-events:none}[data-title]{cursor:pointer}[data-title]:focus-visible,.lit{outline:none;filter:brightness(.91)}path[data-title]:not([fill=&quot;none&quot;]):hover,path.lit:not([fill=&quot;none&quot;]){fill:#ffcf95}path[fill=&quot;none&quot;][data-title]:hover,path[fill=&quot;none&quot;].lit{stroke:#d45500;stroke-width:6px}#drawing path[data-title]{vector-effect:non-scaling-stroke}#drawing path[data-title][stroke-width=&quot;10&quot;]{stroke-width:5px}#drawing path[data-title][stroke-width=&quot;2.6&quot;]{stroke-width:1.75px}#drawing g[fill-rule] path{stroke-width:1px}@media print{nav,#result{display:none}}&lt;/style&gt;&lt;body&gt;'+svg+'&lt;nav id=&quot;nav&quot; hidden&gt;&lt;button id=&quot;out&quot; aria-label=&quot;Zoom ud&quot;&gt;−&lt;/button&gt;&lt;span id=&quot;percent&quot;&gt;&lt;/span&gt;&lt;button id=&quot;in&quot; aria-label=&quot;Zoom ind&quot;&gt;+&lt;/button&gt;&lt;button id=&quot;reset&quot;&gt;Nulstil&lt;/button&gt;&lt;/nav&gt;&lt;p id=&quot;result&quot; aria-live=&quot;polite&quot;&gt;'+(demo()?'Fiktivt kort':!s.guide?'':'Tryk på kortet for at se et navn. Zoom ind for at flytte kortet.')+'&lt;/p&gt;&lt;script&gt;('+interactiveReader.toString()+')()&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;'
+}
+function readerFrame(){
+ const page=readerPage();
+ return '&lt;iframe title=&quot;'+esc(publicState(s).title||'Interaktivt kort')+'&quot; sandbox=&quot;allow-scripts&quot; style=&quot;border:0;display:block;width:100%;aspect-ratio:1408/'+(topY+1205+255)+';box-sizing:content-box;padding:0;min-height:320px&quot; srcdoc=&quot;'+esc(page)+'&quot;&gt;&lt;/iframe&gt;'
+}
+
+
+function prepare(){
+if($('format').options)$('format').options[2].disabled=restricted();
+if(restricted()&amp;&amp;$('format').selectedIndex===2)$('format').selectedIndex=3;
+let i=$('format').selectedIndex,g=draw(),editor=i===2?editorHTML():'';
+let src=i===2?editor:'&lt;!doctype html&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;body style=&quot;margin:0&quot;&gt;'+g;
+$('code').value=i===3?readerFrame():i===0?g:'&lt;iframe title=&quot;Kortværk&quot; sandbox=&quot;'+(i===2?'allow-scripts allow-downloads':'')+'&quot; style=&quot;border:0;width:100%;display:block;'+(i===2?'height:1100px':'aspect-ratio:1408/'+(topY+1205))+'&quot; srcdoc=&quot;'+esc(src)+'&quot;&gt;&lt;/iframe&gt;';
+$('info').textContent=['Ren SVG uden script. Indsæt i et HTML-felt, der tillader SVG.','Kræver tilladelse til iframe og srcdoc. Ingen scripts.','Alle kontroller og data følger med. Kræver iframe, srcdoc og lokale scripts. Ændringer gælder kun den åbne visning.','Læserkort med zoom og klik. Kræver iframe, srcdoc og tilladelse til scripts.'][i]+' · '+Math.ceil(new Blob([$('code').value]).size/1024)+' kB';
+$('copy').textContent='Kopiér kode'}
+$('guidePreview').onchange=()=&gt;{record();s.guide=$('guidePreview').checked;sync();$('preview').innerHTML=readerFrame()};
+$('try').onclick=()=&gt;{$('guidePreview').checked=s.guide;$('preview').innerHTML=readerFrame();$('testDialog').showModal()};
+$('finish').onclick=()=&gt;$('testDialog').close();
+$('downloadReader').onclick=()=&gt;save(new Blob([readerPage()],{type:'text/html'}),'laeser.html');
+$('export').onclick=()=&gt;{$('format').selectedIndex=3;prepare();$('modal').showModal();$('code').select()};
+$('format').onchange=prepare;$('close').onclick=()=&gt;$('modal').close();
+$('copy').onclick=async()=&gt;{let t=$('code');t.select();try{await navigator.clipboard.writeText(t.value);$('copy').textContent='Kopieret ✓'}catch{ $('copy').textContent=document.execCommand('copy')?'Kopieret ✓':'Brug ⌘C / Ctrl+C'}};
+function save(blob,ext){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Kortvaerk.'+ext;a.click();setTimeout(()=&gt;URL.revokeObjectURL(a.href),3000)}
+const svgBlob=()=&gt;new Blob([draw()],{type:'image/svg+xml;charset=utf-8'});
+$('svg').onclick=()=&gt;save(svgBlob(),'svg');
+async function bitmap(pdf){
+ let img=new Image(),cv=document.createElement('canvas');const drawing=draw(false,true),height=Number(drawing.match(/viewBox=&quot;0 0 1408 (\d+)&quot;/)[1])*2,printH=(510.24*height/2816).toFixed(2);cv.width=2816;cv.height=height;
+ img.src=URL.createObjectURL(new Blob([drawing.replace('width=&quot;100%&quot;','width=&quot;2816&quot; height=&quot;'+height+'&quot;').replace('display:block;width:100%;height:auto','display:block')],{type:'image/svg+xml'}));
+ try{await img.decode();cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+ if(!pdf){cv.toBlob(b=&gt;save(b,'png'));return}
+ let jpg=new Uint8Array(await (await new Promise(r=&gt;cv.toBlob(r,'image/jpeg',.98))).arrayBuffer());
+ let parts=[],offsets=[],len=0;
+ function add(t){parts.push(t);len+=t.length}
+ function obj(t){offsets.push(len);add(offsets.length+' 0 obj\n'+t+'\nendobj\n')}
+ add('%PDF-1.4\n');obj('&lt;&lt; /Type /Catalog /Pages 2 0 R &gt;&gt;');obj('&lt;&lt; /Type /Pages /Kids [3 0 R] /Count 1 &gt;&gt;');
+ obj('&lt;&lt; /Type /Page /Parent 2 0 R /MediaBox [0 0 510.24 '+printH+'] /Resources &lt;&lt; /XObject &lt;&lt; /K 5 0 R &gt;&gt; &gt;&gt; /Contents 4 0 R &gt;&gt;');
+ let op='q 510.24 0 0 '+printH+' 0 0 cm /K Do Q\n';obj('&lt;&lt; /Length '+op.length+' &gt;&gt;\nstream\n'+op+'endstream');
+ offsets.push(len);add('5 0 obj\n&lt;&lt; /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /Width 2816 /Height '+height+' /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' &gt;&gt;\nstream\n');add(jpg);add('\nendstream\nendobj\n');
+ let start=len;add('xref\n0 6\n0000000000 65535 f \n'+offsets.map(v=&gt;String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n&lt;&lt; /Size 6 /Root 1 0 R &gt;&gt;\nstartxref\n'+start+'\n%%EOF');
+ save(new Blob(parts,{type:'application/pdf'}),'pdf')
+ }catch(e){$('status').textContent='Kunne ikke danne billedet. Gem SVG i stedet.'}finally{URL.revokeObjectURL(img.src)}
+}
+$('png').onclick=()=&gt;bitmap(false);$('pdf').onclick=()=&gt;bitmap(true);
+$('html').onclick=()=&gt;save(new Blob(['&lt;!doctype html&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Kort&lt;/title&gt;&lt;body style=&quot;margin:0&quot;&gt;'+draw()],{type:'text/html'}),'html');
+$('project').onclick=()=&gt;save(new Blob([editorHTML()],{type:'text/html'}),'projekt.html');
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe>

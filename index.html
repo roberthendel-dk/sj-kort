@@ -1,15 +1,17 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kortværk</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7efe3;font:14px system-ui;color:#231f20}header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#231f20;padding:15px 3%;color:white}strong{font-size:22px;letter-spacing:-1px}small{color:#fcf9f4;margin-right:auto}main{display:grid;grid-template-columns:280px 1fr;max-width:1300px;margin:auto}aside{background:#fcf9f4;padding:20px}article{padding:18px;min-width:0}button,input,select,textarea{font:inherit;border:1px solid #dcd4c8;border-radius:7px;background:white;color:#231f20;padding:10px}button{cursor:pointer;font-weight:600}button:hover{background:#ffe3bf}header button{color:#231f20;background:#f58b1b;border:0}label{display:block;font-weight:600;margin:0 0 15px;font-size:13px}input:not([type=checkbox]),select,textarea{width:100%;margin-top:5px;font-weight:400;font-size:14px}input[type=checkbox]{accent-color:#f58b1b}p{line-height:1.55;font-size:13px;color:#363330}#paper{background:white;box-shadow:0 3px 20px #231f2012;cursor:crosshair;touch-action:none}svg{display:block}nav,footer{justify-content:space-between}nav{margin-bottom:13px}dialog{border:none;border-radius:12px;width:min(540px,95%);color:inherit}dialog::backdrop{background:#231f2099}textarea{height:160px;margin-bottom:12px;font:12px monospace}hr{border:none;border-top:1px solid #dcd4c8;margin:18px 0}#status{font-size:12px;color:#363330}@media(max-width:730px){main{display:flex;flex-direction:column}article{order:-1;padding:10px}header button,button{font-size:12px;padding:8px}nav{font-size:12px}aside{padding:14px}}
-[hidden]{display:none!important}aside small{color:#655e54;display:block;line-height:1.45}h3{margin:0 0 12px}.pair{display:flex;gap:8px}.pair label{min-width:0}input[type=range]{accent-color:#c66108;padding:0}button:disabled{opacity:.48}article{align-self:start;position:sticky;top:0}#paper{margin:auto;max-width:min(100%,76vh)}#warn{color:#8f4006}footer{margin:10px 0;justify-content:start}aside{padding:16px}article footer button{font-size:13px;padding:8px}#controls{padding-left:12px;border-left:3px solid #f58b1b}a{color:inherit}@media(max-width:730px){article{position:static}main{display:flex}}@media print{header,aside,nav,footer{display:none}main,article{display:block;padding:0}#paper{max-width:none!important;box-shadow:none}}#streetUI button{margin:5px 0;width:100%}#getdb,#saveDb,#findStreet{background:#231f20;color:white}#matches{max-height:206px;overflow:auto}#matches button{text-align:left;margin:1px 0;padding:7px}#starter{background:#f8f2e8;padding:10px;border-radius:8px}#streetTools{margin:12px 0}#streetUI details{margin-top:12px}#paper{width:100%}#preview{width:100%}#testDialog{width:min(720px,94vw)}input[type="range"]{cursor:pointer}</style>
+.typography{border-bottom:1px solid #dcd4c8;padding:12px 0}.typography:last-of-type{margin-bottom:16px}.typography label{margin:0}.typography div label{margin-top:10px;font-weight:400}.typography output{float:right;font-weight:650}.typography input[type=range]{cursor:pointer}.typography input:disabled{background:#f8f2e8}[hidden]{display:none!important}aside small{color:#655e54;display:block;line-height:1.45}h3{margin:0 0 12px}.pair{display:flex;gap:8px}.pair label{min-width:0}input[type=range]{accent-color:#c66108;padding:0}button:disabled{opacity:.48}article{align-self:start;position:sticky;top:0}#paper{margin:auto;max-width:min(100%,76vh)}#warn{color:#8f4006}footer{margin:10px 0;justify-content:start}aside{padding:16px}article footer button{font-size:13px;padding:8px}#controls{padding-left:12px;border-left:3px solid #f58b1b}a{color:inherit}@media(max-width:730px){article{position:static}main{display:flex}}@media print{header,aside,nav,footer{display:none}main,article{display:block;padding:0}#paper{max-width:none!important;box-shadow:none}}#streetUI button{margin:5px 0;width:100%}#getdb,#saveDb,#findStreet{background:#231f20;color:white}#matches{max-height:206px;overflow:auto}#matches button{text-align:left;margin:1px 0;padding:7px}#starter{background:#f8f2e8;padding:10px;border-radius:8px}#streetTools{margin:12px 0}#streetUI details{margin-top:12px}#paper{width:100%}#preview{width:100%}#testDialog{width:min(720px,94vw)}input[type="range"]{cursor:pointer}</style>
 <header><strong>◈ Kortværk</strong><small>● Lokal søgning</small><button id="try">Prøv læserkort</button><button id="export">Kopiér embed-kode</button></header>
-<main><aside><div id="streetUI"><h3>Find vej eller position</h3>
+<main><aside><div id="streetUI"><h3>Find vej, adresse eller rute</h3>
 <label>Kommune<select id="district"><option value="">Alle fem kommuner</option><option>Slagelse</option><option>Sorø</option><option>Næstved</option><option>Faxe</option><option>Vordingborg</option></select></label>
-<input id="streetSearch" autocomplete="off" placeholder="Vejnavn eller Maps-koordinater" aria-label="Vejnavn eller koordinater">
+<input id="streetSearch" autocomplete="off" placeholder="Vej og nr., rute eller koordinater" aria-label="Adresse, postnummer, rute eller koordinater"><small>Prøv vejnavn og husnummer med evt. bogstav, 4700, E47 eller Rute 22. Du kan også indsætte koordinater fra Maps.</small>
 <button id="findStreet">Søg</button><div id="matches"></div><p id="searchMsg" role="status"></p>
-<div id="starter"><small id="dbstatus">Hent vejnettet én gang fra OpenStreetMap via Overpass. Kun kommunenavne og faste vejfiltre sendes. Gem derefter din offlineversion.</small>
-<button id="getdb">Hent veje til alle fem kommuner</button><button id="saveDb" hidden>Gem offlineversion</button></div>
-<div id="streetTools" hidden><label><input id="high" type="checkbox"> Fremhæv valgt vej</label><label>Udsnittets bredde i meter<input id="span" type="range" min="400" max="45000" step="50"></label>
+<div id="starter"><small id="dbstatus">Hent veje og adresser én gang fra OpenStreetMap via Overpass. Kun kommunenavne og faste datafiltre sendes. Gem derefter din offlineversion.</small>
+<button id="getdb">Hent veje og adresser</button><button id="saveDb" hidden>Gem offlineversion</button></div>
+<small>© OpenStreetMap-bidragydere · ODbL 1.0. Der kan mangle adresser og veje. Kontrollér placeringen før brug.</small>
+<div id="streetTools" hidden><label>Visning i artiklen<select id="privacy"><option>Omtrentlig placering</option><option>Kun vej</option><option>Præcis placering</option></select></label>
+<small id="protect">Kortet udelader punktet og tegninger og bruger automatiske tekster. Tjek selv teksten i den sorte boks. Vælg Præcis placering for at redigere dem. Kun vej kræver et kendt vejforløb, ellers viser kortet et felt. Projektfilen indeholder den præcise placering.</small><label><input id="high" type="checkbox"> Fremhæv valgt vej</label><label>Udsnittets bredde i meter<input id="span" type="range" min="400" max="180000" step="50"></label>
 <button id="overviewBtn">Tilbage til kommunekort</button>
 <small>Samme vejnavn kan forekomme flere steder. Tjek vejforløbet før publicering.</small></div>
 <details><summary>Brug Google Maps</summary><p>Kopiér koordinaterne med et højreklik på stedet. Indsæt dem i søgefeltet. Ved en lang URL bruger kortet først et sted markeret med !3d og !4d, dernæst et koordinatpar eller kortets centrum efter @. Korte delingslinks understøttes ikke.</p></details></div><hr>
@@ -39,17 +41,22 @@
 <button id="home">Nulstil placering</button>
 <p id="warn" role="status"></p></div></div>
 <div id="fake" hidden><p>Fjordby er fiktiv og har ingen geografiske koordinater. Miniaturekort er derfor slået fra.</p>
-<label>Fremhæv vej<select id="road"></select></label></div><hr><footer><button id="trace">Tegn strækning</button></footer><p id="help">Klik langs en strækning for at tegne.</p><label>Overskrift<input id="title" maxlength="64"></label>
-<label>Forklaring<input id="legend" maxlength="95"></label>
+<label>Fremhæv vej<select id="road"></select></label></div><hr><footer><button id="trace">Tegn strækning</button></footer><p id="help">Klik langs en strækning for at tegne.</p><hr><h3>Tekst over kortet</h3><section class="typography"><label><input id="showBadge" type="checkbox"> Vis sort boks</label>
+ <div id="badgeOptions"><input aria-label="Tekst i den sorte boks" placeholder="Tekst i den sorte boks" id="badge" maxlength="32">
+ <label>Tekststørrelse <output id="badgeValue" for="badgeSize"></output><input type="range" min="16" max="56" step="1" id="badgeSize" aria-label="Tekststørrelse for sort boks"></label></div></section><section class="typography"><label><input id="showTitle" type="checkbox"> Vis overskrift</label>
+ <div id="titleOptions"><input aria-label="Overskrift" placeholder="Overskrift" id="title" maxlength="64">
+ <label>Tekststørrelse <output id="titleValue" for="titleSize"></output><input type="range" min="24" max="100" step="1" id="titleSize" aria-label="Tekststørrelse for overskrift"></label></div></section><section class="typography"><label><input id="showLegend" type="checkbox"> Vis forklaring</label>
+ <div id="legendOptions"><input aria-label="Forklaring" placeholder="Forklaring" id="legend" maxlength="95">
+ <label>Tekststørrelse <output id="legendValue" for="legendSize"></output><input type="range" min="16" max="72" step="1" id="legendSize" aria-label="Tekststørrelse for forklaring"></label></div></section>
 <label>Tekst ved markør<input id="tag" maxlength="50"></label>
 <label>Symbol<select id="icon"><option>Bil</option><option>Punkt</option><option>Advarsel</option><option>Ingen</option></select></label>
 <label>Farve<select id="color"><option value="#f58b1b">Orange</option><option value="#0064af">Blå</option><option value="#007365">Grøn</option><option value="#7745b4">Lilla</option></select></label>
 <label><input id="names" type="checkbox"> Vis navne</label>
 <label>Forbehold<input id="note" maxlength="80"></label>
-<hr><details><summary>Kilder og præcision</summary><p>Vejudtræk fra © OpenStreetMap-bidragydere, <a href="https://www.openstreetmap.org/copyright" target="_blank">ODbL 1.0</a>. Vejdatabasen følger samme licens. Udsnit indeholder alle navngivne highway-linjer og udvalgte øvrige vejklasser fra Overpass i hver kommune. En vej over en grænse kan optræde i begge områder. Navne og geografisk dækning afhænger af OSM. Ingen husnumre. Søgefeltet sender aldrig søgeteksten til en server.</p><p>Indeholder data fra Geodatastyrelsen og danske kommuner, DAGI/FOT 13.02.2014, via Neogeografen/dagi. 1:500.000. Kun de fem kommuner er tegnet. Grå baggrund omfatter både vand og udeladte områder.</p><p>Geografiske koordinater i grader. Lokal retvinklet projektion med 63,6 km pr. længdegrad og 111,32 km pr. breddegrad. Punkterne er afrundet til 10 m. Grænserne er generaliserede og historiske. Kommunenavne angiver områder, ikke bymidter.</p><p><a target="_blank" rel="noopener" href="https://dataforsyningen.dk/asset/PDF/rettigheder_vilkaar/Vilk%C3%A5r%20for%20brug%20af%20data%20fra%20GST.pdf">Vilkår for frie geodata</a></p><p>Gem projekt opretter en selvstændig HTML-fil, som du kan åbne igen og redigere. PDF er et RGB-billede i 18 cm bredde.</p></details><hr><button id="reset">Nulstil kort</button></aside>
+<hr><h3>Interaktivt læserkort</h3><label><input id="guide" type="checkbox" checked> Vis vejledning under læserkortet</label><small>“Tryk på kortet for at se et navn. Zoom ind for at flytte kortet.”</small><hr><details><summary>Kilder og præcision</summary><p>Vejudtræk fra © OpenStreetMap-bidragydere, <a href="https://www.openstreetmap.org/copyright" target="_blank">ODbL 1.0</a>. Vejdatabasen følger samme licens. Udsnit indeholder alle navngivne highway-linjer og udvalgte øvrige vejklasser fra Overpass i hver kommune. En vej over en grænse kan optræde i begge områder. Navne og geografisk dækning afhænger af OSM. Husnumre kræver både addr:street og addr:housenumber. For bygninger bruger kortet midten af deres omsluttende rektangel. Rutenumre kommer fra vejstykkernes ref. Postnumre viser et udsnit omkring de registrerede adresser. Søgefeltet sender aldrig søgeteksten til en server.</p><p>Indeholder data fra Geodatastyrelsen og danske kommuner, DAGI/FOT 13.02.2014, via Neogeografen/dagi. 1:500.000. Kun de fem kommuner er tegnet. Grå baggrund omfatter både vand og udeladte områder.</p><p>Geografiske koordinater i grader. Lokal retvinklet projektion med 63,6 km pr. længdegrad og 111,32 km pr. breddegrad. Kommunegrænserne er afrundet til 10 m og veje og adresser til 1 m. Det angiver ikke den faktiske nøjagtighed. Grænserne er generaliserede og historiske. Kommunenavne angiver områder, ikke bymidter.</p><p><a target="_blank" rel="noopener" href="https://dataforsyningen.dk/asset/PDF/rettigheder_vilkaar/Vilk%C3%A5r%20for%20brug%20af%20data%20fra%20GST.pdf">Vilkår for frie geodata</a></p><p>Gem projekt opretter en selvstændig HTML-fil, som du kan åbne igen og redigere. PDF er et RGB-billede i 18 cm bredde.</p></details><hr><button id="reset">Nulstil kort</button></aside>
 <article><nav><b id="caption">Syd- og Vestsjælland</b><span id="status">Klik på kortet for at placere markøren</span></nav><nav><button id="undo">↶ Fortryd</button><button id="redo">↷ Gentag</button><button id="mobile">Vis mobil</button></nav><div id="paper"></div>
-<footer><p>Træk i navne, tekstboks eller miniaturekort.</p><div><button id="project">Gem projekt</button> <button id="html">HTML</button> <button id="pdf">PDF</button> <button id="svg">Gem SVG</button> <button id="png">Gem PNG</button></div></footer></article></main>
-<dialog id="testDialog"><footer><button id="finish">Luk</button><button id="downloadReader">Gem læserkort</button></footer><div id="preview"></div></dialog><dialog id="modal"><b>Indsæt på en anden side</b><select id="format"><option>Færdig grafik · ren SVG</option><option>Færdig grafik · iframe</option><option>Redigerbart kort · iframe med JavaScript</option><option selected>Interaktivt kort til læserne</option></select><p id="info"></p><textarea id="code" readonly></textarea><footer><button id="close">Luk</button><button id="copy">Kopiér kode</button></footer></dialog>
+<footer><p>Træk i navne, tekstboks eller miniaturekort.</p><div><button id="project">Gem privat projekt</button> <button id="html">HTML</button> <button id="pdf">PDF</button> <button id="svg">Gem SVG</button> <button id="png">Gem PNG</button></div></footer></article></main>
+<dialog id="testDialog"><footer><button id="finish">Luk</button><label><input type="checkbox" id="guidePreview"> Vis vejledning</label><button id="downloadReader">Gem læserkort</button></footer><div id="preview"></div></dialog><dialog id="modal"><b>Indsæt på en anden side</b><select id="format"><option>Færdig grafik · ren SVG</option><option>Færdig grafik · iframe</option><option>Privat editor · alle projektdata</option><option selected>Interaktivt kort til læserne</option></select><p id="info"></p><textarea id="code" readonly></textarea><footer><button id="close">Luk</button><button id="copy">Kopiér kode</button></footer></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),raw='<!doctype html>'+document.documentElement.outerHTML;
@@ -119,16 +126,38 @@ function overview(edit,print){
  return (responsive?'<style>@media screen and (max-width:480px){.kv-small-hide{display:none}}</style>':'')+'<g '+(responsive?'class="kv-small-hide" ':'')+(edit?'data-k="inset" cursor="move" ':'')+'transform="translate('+x+' '+y+')"><title>Oversigtskort · '+esc(target)+'</title><rect width="'+w+'" height="'+h+'" rx="14" fill="#d9d8d4" stroke="'+(s.frame?'#fcf9f4':'none')+'" stroke-width="11"/><svg width="'+w+'" height="'+h+'" overflow="hidden" style="clip-path:inset(0 round 14px)">'+art+'</svg><rect width="'+w+'" height="'+h+'" rx="14" fill="none" stroke="'+(s.frame?'#928b81':'none')+'" stroke-width="2"/></g>'
 }
 const old=()=>({title:'Brogade lukker ved åen',legend:'Den markerede strækning er spærret for biler',tag:'Lukket ved broen',icon:'Advarsel',color:'#f58b1b',names:true,note:'Placeringen er omtrentlig',road:'0',points:[],m:[702,567],b:[67,-117],labels:roads.map(r=>r.slice(2))});
-const init=()=>({...old(),focus:null,streetId:'',span:1550,high:true,title:'Syd- og Vestsjælland',legend:'Udvalgte kommunegrænser · 2014',tag:'',icon:'Ingen',road:'-1',area:all,zoom:1,m:view(all,1340,1070).at(anchors.Næstved),geoLabels:keys.map(n=>[...anchors[n]]),mini:false,extent:all,center:'Næstved',detail:1,shift:[0,0],pos:'Øverst til højre',xy:[920,22],size:'Mellem',pct:28,kind:'Cirkel',radius:10,frame:true,places:false,tint:false,hide:false});
+const init=()=>({...old(),guide:true,showBadge:false,badge:"Overblik",badgeSize:24,showTitle:true,titleSize:59,showLegend:true,legendSize:31,focus:null,privacy:"Præcis placering",route:"",streetId:'',span:1550,high:true,title:'Syd- og Vestsjælland',legend:'Udvalgte kommunegrænser · 2014',tag:'',icon:'Ingen',road:'-1',area:all,zoom:1,m:view(all,1340,1070).at(anchors.Næstved),geoLabels:keys.map(n=>[...anchors[n]]),mini:false,extent:all,center:'Næstved',detail:1,shift:[0,0],pos:'Øverst til højre',xy:[920,22],size:'Mellem',pct:28,kind:'Cirkel',radius:10,frame:true,places:false,tint:false,hide:false});
 let s=/*STATE*/init(),drag,topY,bx,by,bw;
 const paper=$('paper'),ctx=document.createElement('canvas').getContext('2d');
 function width(t,n){ctx.font='bold '+n+'px sans-serif';return ctx.measureText(t).width}
 function txt(x,y,t,n,b=400,c='#231f20',extra='',max=1280){return '<text x="'+x+'" y="'+y+'" font-size="'+Math.min(n,n*max/Math.max(1,width(t,n)))+'" font-weight="'+b+'" fill="'+c+'" '+extra+'>'+esc(t)+'</text>'}
 const clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
-function draw(edit=false,print=false,interactive=false){
+function renderMap(edit=false,print=false,interactive=false){
 let c=s.color,[a,b]=s.m;
-topY=200;
-let locator=overview(edit,print);let out='<rect x="34" y="24" width="216" height="43" rx="6" fill="#231f20"/>'+txt(52,54,demo()?'FIKTIVT KORT':s.focus?'VEJKORT':'KOMMUNER',24,700,'#fcf9f4')+txt(34,130,s.title,59,750,'#231f20')+txt(36,177,s.legend,31,400,'#363330');
+let locator=overview(edit,print),out='';
+topY=28;
+if(s.badge){
+ const n=s.badgeSize,h=Math.ceil(n*1.25)+14,w=Math.min(1340,Math.ceil(Math.max(width(s.badge,n)*1.1,Array.from(s.badge).reduce((a,c)=>a+(/[MWÆØÅA-Z]/.test(c)?.79:.46)*n,0)))+40);
+ out+='<rect x="34" y="'+topY+'" width="'+w+'" height="'+h+'" rx="6" fill="#231f20"/>'+txt(54,topY+h/2+n*.34,s.badge,n,700,'#fcf9f4','',w-40);
+ topY+=h+14
+}
+function paragraph(value,size,bold,color){
+ if(!value)return;
+ let line='';
+ function put(){out+=txt(34,topY+size,line,size,bold,color,'',1324);topY+=Math.ceil(size*1.22)}
+ for(let word of value.split(/\s+/)){
+  if(line&&width(line+word,size)>1310){line=line.trimEnd();put();line=''}
+  for(let char of word){
+   if(line&&width(line+char,size)>1310){put();line=''}
+   line+=char
+  }
+  line+=' '
+ }
+ line=line.trimEnd();if(line)put();topY+=8
+}
+paragraph(s.title,s.titleSize,750,'#231f20');
+paragraph(s.legend,s.legendSize,400,'#363330');
+if(out)topY+=10;
 out+='<svg x="34" y="'+topY+'" width="1340" height="1070" overflow="hidden" ' +(interactive?'id="window" tabindex="0"':'')+'>'+(interactive?'<g id="drawing">':'');if(demo()){out+='<rect width="1340" height="1070" fill="#f8f2e8"/>'+landscape+'<g fill="none" stroke="#dcd4c8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="'+minor+'"/>';
 for(let r of roads)out+='<path stroke="#c9bfb1" stroke-width="19" d="'+r[1]+'"/><path stroke="white" stroke-width="14" d="'+r[1]+'"/>';
 out+='</g>'}else out+=s.focus?region(edit,interactive):region(edit,interactive).replaceAll('data-title=',interactive?'tabindex="0" role="button" data-title=':'data-title=');out+='<g fill="none" stroke-linecap="round" stroke-linejoin="round">';let d=demo()&&s.road>=0?roads[s.road][1]:s.road==='-2'&&s.points.length?'M'+s.points.join(' '):'';
@@ -142,10 +171,10 @@ bw=Math.min(760,width(s.tag,28)+44);bx=clamp(a+s.b[0],4,1336-bw);by=clamp(b+s.b[
 if(s.b[0]===40&&a+40+bw>1336)bx=Math.max(4,a-bw-40);
 out+='<g fill="#231f20">';
 if(s.tag)out+='<path stroke="'+c+'" stroke-width="4" d="M'+a+' '+b+'L'+(bx+bw/2)+' '+by+'"/><g '+(edit?'cursor="move" data-k="box"':'')+'><rect x="'+bx+'" y="'+(by-28)+'" width="'+bw+'" height="56" rx="10"/>'+txt(bx+22,by+10,s.tag,28,700,'white','',bw-44)+'</g>';
-out+='<g '+(interactive?'role="button" tabindex="0" data-title="'+esc(s.tag||s.title)+'" ':'')+'fill="'+c+'" transform="translate('+a+' '+b+')" stroke="white" stroke-width="5" stroke-linejoin="round"><circle r="26"/><path stroke="'+(c==='#f58b1b'?'#231f20':'white')+'" stroke-width="3.5" stroke-linecap="round" fill="none" d="'+({Bil:'M-16 5V-2L-10-12H10L16-2V6H-16ZM-14-2H14M-10 6V10M10 6V10M-10 2h2M8 2h2',Punkt:'M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',Advarsel:'M0-15L16 12H-16ZM0-5V2M0 7v1'})[s.icon]+'"/></g></g>'}
+out+='<g '+(interactive?'role="button" tabindex="0" data-title="'+esc(s.tag||s.title||'Markør')+'" ':'')+'fill="'+c+'" transform="translate('+a+' '+b+')" stroke="white" stroke-width="5" stroke-linejoin="round"><circle r="26"/><path stroke="'+(c==='#f58b1b'?'#231f20':'white')+'" stroke-width="3.5" stroke-linecap="round" fill="none" d="'+({Bil:'M-16 5V-2L-10-12H10L16-2V6H-16ZM-14-2H14M-10 6V10M10 6V10M-10 2h2M8 2h2',Punkt:'M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',Advarsel:'M0-15L16 12H-16ZM0-5V2M0 7v1'})[s.icon]+'"/></g></g>'}
 out+=(interactive?'</g>':'')+locator+'</svg>';
 if(s.focus){out+=txt(35,topY+1108,s.note,22,500,'#363330')+'<a href="https://www.openstreetmap.org/copyright" target="_blank">'+txt(35,topY+1140,'© OpenStreetMap-bidragydere · ODbL 1.0 · openstreetmap.org/copyright · '+(loaded?.date||''),22,500,'#363330')+'</a>'}out+=(s.focus?'':txt(35,topY+1125,s.note,26,500,'#363330'))+(demo()?txt(35,topY+1170,'Kortværk · Fiktive vejforløb',24):txt(35,topY+1170,source,23,500,'#363330','',1150)+'<a href="'+license+'" target="_blank">'+txt(1230,topY+1170,'Vilkår ↗',22,600)+'</a>');
-return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1408 '+(topY+1205)+'" style="display:block;width:100%;height:auto" font-family="sans-serif" role="'+(interactive?'group':'img')+'"  aria-label="'+esc([demo()?'Demo':s.area,s.title,s.legend,s.icon==='Ingen'?'':s.tag,s.note].join('. '))+'"><rect width="100%" height="100%" fill="#fcf9f4"/>'+out+'</svg>'}
+return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 1408 '+(topY+1205)+'" style="display:block;width:100%;height:auto" font-family="sans-serif" role="'+(interactive?'group':'img')+'"  aria-label="'+esc([demo()?'Demo':s.area,s.badge,s.title,s.legend,s.icon==='Ingen'?'':s.tag,s.note].join('. '))+'"><rect width="100%" height="100%" fill="#fcf9f4"/>'+out+'</svg>'}
 let tracing=false,historyBack=[],historyNext=[],lastKey='',lastTime=0;
 function record(k=''){
  let now=Date.now();
@@ -161,13 +190,25 @@ $('road').add(new Option('Ingen fremhævelse','-1'));
 roads.forEach(([n],i)=>$('road').add(new Option(n,i)));
 $('road').add(new Option('Egen strækning','-2'));
 for(let [id,x,y] of [['west',-1,0],['east',1,0],['north',0,-1],['south',0,1]])$(id).onclick=()=>{record();s.shift=[s.shift[0]+x*300/s.detail,s.shift[1]+y*300/s.detail];show()};
-function show(){ $('streetTools').hidden=!s.focus;$('streetUI').hidden=demo();
+function restricted(){return !!s.focus&&s.privacy!=='Præcis placering'}
+function show(){
+ for(let name of ['badge','title','legend']){
+  $(name+'Options').hidden=!s['show'+name[0].toUpperCase()+name.slice(1)];
+  $(name+'Value').textContent=s[name+'Size']+' px';
+ }
+ 
+ let locked=restricted();$('protect').hidden=!locked;
+ for(let id of ['title','legend','note','tag','icon','zoom','span','trace','high'])$(id).disabled=locked;
+ if(locked)tracing=false;
+ let display=locked?safeState(s):s;
+ for(let id of ['title','legend'])if($(id).value!==display[id])$(id).value=display[id];
+  $('streetTools').hidden=!s.focus;$('streetUI').hidden=demo();
  paper.innerHTML=draw(true);
  $('geoUI').hidden=demo();$('fake').hidden=!demo();$('controls').hidden=!s.mini;
  $('custom').hidden=s.extent!=='Selvvalgt udsnit';$('manual').hidden=s.size!=='Manuel';
  $('warn').textContent=warning;$('caption').textContent=demo()?'Fjordby · Demo':s.area;
  $('trace').textContent=tracing?'Færdig':'Tegn strækning';
- $('status').textContent=tracing?'Klik langs strækningen og vælg Færdig':'Klik på kortet for at placere markøren';
+ $('status').textContent=locked?'Forhåndsvisning uden præcist punkt':tracing?'Klik langs strækningen og vælg Færdig':'Klik på kortet for at placere markøren';
  $('undo').disabled=!historyBack.length;$('redo').disabled=!historyNext.length;
  if(!demo()){
  let p=locationPoint(),n=which(p);
@@ -178,7 +219,7 @@ function show(){ $('streetTools').hidden=!s.focus;$('streetUI').hidden=demo();
 function sync(){for(let k in s){let el=$(k);if(el)el[typeof s[k]==='boolean'?'checked':'value']=s[k]}show()}
 function reframe(k,val){
  let prev=demo(),v=prev?null:mainMap(),m=v?v.inv(s.m):null,line=v?s.points.map(v.inv):[];
- s[k]=val;if(k==='area'){if(s.focus){s.title='Syd- og Vestsjælland';s.legend='Udvalgte kommunegrænser · 2014'}s.focus=null;s.streetId='';s.zoom=1;}
+ s[k]=val;if(k==='area'){if(s.focus){s.icon='Ingen';s.note='';s.tag='';s.points=[];line=[];s.road='-1';s.title='Syd- og Vestsjælland';s.legend='Udvalgte kommunegrænser · 2014'}s.focus=null;s.route='';s.streetId='';s.zoom=1;}
  if(prev!==demo()){let n=demo()?old():init();for(let key of ['title','legend','icon','tag','road','m','b','points','note'])s[key]=n[key];if(demo())return;m=anchors[s.area]||anchors.Næstved}
  let f=mainMap(),[x,y]=f.at(m);
  if(x<26||x>1314||y<26||y>1044){s.icon='Ingen';s.m=[670,535];$('help').textContent='Markøren er uden for udsnittet. Klik for at vælge en ny placering.'}else s.m=[x,y];
@@ -206,7 +247,7 @@ $('reset').onclick=()=>{record();tracing=false;s=init();sync()};
 function point(e){let r=paper.getBoundingClientRect();return [Math.round((e.clientX-r.left)*1408/r.width)-34,Math.round((e.clientY-r.top)*1408/r.width)-topY]}
 paper.onpointerdown=e=>{
  let [x,y]=point(e);if(x<0||x>1340||y<0||y>1070)return;
- let k=e.target.closest('[data-k]')?.dataset.k??'marker';record();
+ let k=e.target.closest('[data-k]')?.dataset.k??'marker';if(restricted()&&k!=='inset')return;record();
  if(k==='inset'){drag={k,dx:inset.x-x,dy:inset.y-y,x,y,shift:s.shift,pan:e.shiftKey&&s.extent==='Selvvalgt udsnit'};paper.setPointerCapture(e.pointerId);return}
  if(tracing){s.points.push([x,y]);show();return}
  if(k==='marker'&&s.icon==='Ingen')s.icon=$('icon').value='Punkt';
@@ -224,20 +265,124 @@ function move(e){if(!drag)return;let {k,dx,dy}=drag,[x,y]=point(e);
  else {let r=width(roads[k][0],25)/2;s.labels[k]=[clamp(x,r,1340-r),clamp(y,27,1058)]}
  show()}
 paper.onpointermove=move;paper.onlostpointercapture=paper.onpointerup=paper.onpointercancel=()=>drag=null;
+let byHouse=new Map(),byPost=new Map(),byRoute=new Map(),byStreet=new Map();
+function routeKey(v){return v.toUpperCase().replace(/^RUTE\s*/,'').replace(/\s/g,'')}
+function indexExtra(db){
+ byHouse.clear();byPost.clear();byRoute.clear();byStreet.clear();
+ for(let d of directory)byStreet.set(d.id,d);
+ for(let way of ways)for(let ref of way.refs.split(/[;,]/)){
+  let key=routeKey(ref.trim());if(!key)continue;
+  if(!byRoute.has(key))byRoute.set(key,[]);
+  byRoute.get(key).push(way)
+ }
+ for(let a of db.houses||[]){
+  const d=byStreet.get(a[0]+' · '+a[1]);if(d){for(let word of [a[3],a[4]])if(word&&!d.norm.includes(clean(word)))d.norm+=' '+clean(word)}
+  let k=clean(a[1])+'|'+clean(a[2]);
+  if(!byHouse.has(k))byHouse.set(k,[]);
+  byHouse.get(k).push(a);
+  if(/^\d{4}$/.test(a[3])){
+   if(!byPost.has(a[3]))byPost.set(a[3],[]);
+   byPost.get(a[3]).push(a)
+  }
+ }
+}
+function convertHomes(district,features){
+ const result=[],used=new Set();
+ for(let f of features){
+  let t=f.tags||{},p=f.center||f;
+  if(!t['addr:street']||!t['addr:housenumber']||!Number.isFinite(p.lon)||!Number.isFinite(p.lat))continue;
+  let row=[district,t['addr:street'],t['addr:housenumber'],t['addr:postcode']||'',t['addr:city']||'',Math.round((p.lon-11)*63600),Math.round((56-p.lat)*111320),f.center?1:0];
+  let k=row.slice(1,7).join('|');if(!used.has(k)){used.add(k);result.push(row)}
+ }
+ return result
+}
+function envelope(pts){
+ let x=Infinity,y=Infinity,u=-Infinity,v=-Infinity;
+ for(let [a,b] of pts){x=Math.min(x,a);y=Math.min(y,b);u=Math.max(u,a);v=Math.max(v,b)}
+ return {focus:[(u+x)/2,(y+v)/2],span:Math.max(950,(u-x)*14,(v-y)*17)}
+}
+function openResult(item){
+ const msg=$('searchMsg');
+ if(item.home){
+  let [district,street,no,zip,city,x,y,center]=item.home;
+  let d=byStreet.get(district+' · '+street)||directory.find(e=>e.district===district&&clean(e.name)===clean(street));
+  focusRoad(d,[x/10,y/10]);s.title=street;s.area=district;s.legend=[zip,city||district].filter(Boolean).join(' ');s.note=center?'Omtrentligt bygningsmidtpunkt fra OpenStreetMap':'Adressepunkt fra OpenStreetMap';
+  msg.textContent='Valgt i editoren · '+[street,no,zip,city].join(' ')+(center?' · Bygningsmidtpunkt, ikke nødvendigvis indgangen.':'')+(!d?' · Vejlinje mangler.':'');
+  if(!d&&s.privacy==='Kun vej')s.privacy='Omtrentlig placering';
+  sync();return
+ }
+ if(item.post){
+   focusRoad({items:[],name:'Postnummer '+item.post,district:all,id:''},item.bounds.focus);
+   Object.assign(s,item.bounds,{icon:'Ingen',legend:'Udsnit omkring registrerede adresser',note:'Postnummergrænser er ikke vist',privacy:'Præcis placering'});sync();
+   msg.textContent=item.count+' adressepunkter i det valgte område. Viser deres geografiske udstrækning.';return
+ }
+ focusRoad(item);s.route=item.route||'';if(s.route){s.legend='Registrerede strækninger i '+(item.district===all?'de fem kommuner':item.district+' Kommune');s.note='Vejnumre fra OpenStreetMap · Enkelte strækninger kan mangle'}
+ msg.textContent=item.items.length+' vejstykker fundet.';sync()
+}
+function extraSearch(val,filter,msg){
+ const showResults=(rows,message)=>{
+  lastResults=rows;msg.textContent=rows.length?rows.length+' match. Vælg et resultat.':message;
+  $('matches').innerHTML=rows.slice(0,60).map((w,i)=>'<button data-row="'+i+'">'+esc(w.name)+'<small>'+esc(w.detail)+'</small></button>').join('');
+  return true
+ };
+ if(/^\d{4}$/.test(val)){
+  let homes=(byPost.get(val)||[]).filter(a=>!filter||a[0]===filter);
+  if(!homes.length)return showResults([],'Intet postnummer i adresseudtrækket. Kontrollér kommunen og datagrundlaget.');
+  openResult({post:val,count:homes.length,bounds:envelope(homes.map(a=>[a[5]/10,a[6]/10]))});return true
+ }
+ if(/^(?:rute\s*)?(?:[eom]\s*)?\d{1,3}$/i.test(val)){
+  let route=routeKey(val),items=(byRoute.get(route)||[]).filter(a=>!filter||a.district===filter);
+  if(!items.length)return showResults([],'Ingen vejstykker med dette rutenummer. Prøv vejnavnet.');
+  openResult({route,items,id:'rute:'+route,name:/^\d/.test(route)?'Rute '+route:route,district:filter||all});return true
+ }
+ let m=val.match(/^(.+?)\s+(\d{1,4}(?:\s?[a-zæøå](?=\s|,|$))?)(?:[\s,]+(.*))?$/i);
+ if(!m||/^\d{4}$/.test(m[2])&&!m[3]&&!byHouse.has(clean(m[1])+'|'+m[2]))return false;
+ let tail=(m[3]||'').split(/[ ,]+/).map(clean).filter(Boolean);
+ let list=(byHouse.get(clean(m[1])+'|'+clean(m[2]))||[]).filter(a=>(!filter||a[0]===filter)&&tail.every(w=>clean(a[0]+a[3]+a[4]).includes(w)));
+ if(!list.length&&directory.some(a=>clean(a.name)===clean(val)))return false;
+ return showResults(list.map(a=>({home:a,name:a[1]+' '+a[2],detail:[a[3],a[4],a[0]+' Kommune',a[7]?'Bygningsmidtpunkt':'Adressepunkt'].filter(Boolean).join(' · ')})),loaded.houses?.length?'Husnummeret findes ikke i udtrækket. Søg på vejnavnet alene eller indsæt koordinater.':'Ingen adresser indlæst. Hent adressedata eller brug koordinater.')
+}
+function publicState(input){
+ const visible={...safeState(input)};
+ for(let key of ['badge','title','legend']){
+  visible[key]=input['show'+key[0].toUpperCase()+key.slice(1)]?visible[key].trim():''
+ }
+ return visible
+}
+function safeState(input){
+ if(!input.focus||input.privacy==='Præcis placering')return input;
+ let copy={...input,points:[],road:'-1',b:[45,-55],m:[670,535],tag:'',zoom:1,geoLabels:keys.map(n=>anchors[n]),note:'Placeringen er omtrentlig'};
+ let d=byStreet.get(input.streetId),items=input.route?(byRoute.get(input.route)||[]).filter(w=>input.area===all||w.district===input.area):d?.items;
+ copy.title=input.route?input.route:d?.name||'Omtrentlig placering';
+ copy.legend=input.area+(input.area===all?'':' Kommune');
+ if(input.privacy==='Kun vej'&&items?.length){
+  Object.assign(copy,envelope(items.flatMap(w=>w.pts)),{icon:'Ingen',high:true,note:'Kun vejforløbet er vist'});
+ }else{
+  let pt=locationPoint();
+  copy.focus=pt.map(v=>Math.floor(v/100)*100+50);
+  copy.title="Omtrentlig placering";copy.privacy="Omtrentlig placering";copy.span=3500;copy.icon='Ingen';copy.high=false;copy.note='Det markerede felt er ca. 1 × 1 km';
+ }
+ return copy
+}
+function draw(edit=false,print=false,interactive=false){
+ let before=s;
+ try{s=publicState(before);return renderMap(edit,print,interactive)}finally{s=before}
+}
+
 const pack=/*DB*/null/*ENDDB*/;
 let loaded=pack,ways=[],directory=[],lastResults=[];
 function unpack(db){
  let groups=new Map();ways=[];directory=[];
- for(let [district,name,kind,coords] of db.rows){
+ for(let [district,name,kind,coords,refs=''] of db.rows){
   let pts=[];for(let i=0;i<coords.length;i+=2)pts.push([coords[i]/10,coords[i+1]/10]);
   let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),box=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
-  let id=district+' · '+name,way={district,name,kind,box,pts,id};ways.push(way);
+  let id=district+' · '+name,way={district,name,kind,box,pts,id,refs};ways.push(way);
   if(!name)continue;
   if(!groups.has(id))groups.set(id,{id,district,name,norm:clean(name+' '+district),items:[]});
   groups.get(id).items.push(way)
  }
  directory=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'da'));
- $('dbstatus').textContent=directory.length.toLocaleString('da-DK')+' vejnavne fordelt på fem kommuner · '+db.date;
+ indexExtra(db);$('dbstatus').textContent=(db.houses||[]).length.toLocaleString('da-DK')+' adresser · '+directory.length.toLocaleString('da-DK')+' vejnavne fordelt på fem kommuner · '+db.date;
  $('getdb').hidden=true;$('saveDb').hidden=false;
 }
 function clean(v){return v.toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/w/g,'v').replace(/th/g,'t').replace(/[^a-z0-9]/g,'')}
@@ -270,13 +415,13 @@ function focusRoad(entry,p=null){
  let items=entry?.items||[],a=items.flatMap(w=>w.pts),l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
  for(let [x,y] of a){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
  record();tracing=false;
- s.area=entry?.district||which(p)||all;s.zoom=1;s.focus=p||[(l+r)/2,(t+b)/2];s.span=p?1550:Math.max(950,(r-l)*14,(b-t)*17);
+ s.route='';s.privacy=p?'Omtrentlig placering':'Præcis placering';s.area=entry?.district||which(p)||all;s.zoom=1;s.focus=p||[(l+r)/2,(t+b)/2];s.span=p?1550:Math.max(950,(r-l)*14,(b-t)*17);
  s.streetId=entry?.id||'';s.road='-1';s.points=[];s.m=[670,535];s.icon=p?'Punkt':'Ingen';s.b=[50,-48];s.tag='';
  s.title=entry?.name||'Valgt position';s.legend=s.area+(s.area===all?'':' Kommune');s.note=p?'Punktet viser de indtastede koordinater':'Udvalgte veje i området';s.high=true;
  $('matches').innerHTML='';sync()
 }
 function findStreet(){
- let val=$('streetSearch').value.trim(),p=parsePosition(val),msg=$('searchMsg');$('matches').innerHTML='';
+ lastResults=[];let val=$('streetSearch').value.trim(),p=parsePosition(val),msg=$('searchMsg');$('matches').innerHTML='';
  if(!val){msg.textContent='Skriv et vejnavn eller indsæt koordinater.';return}
  if(p){
   let {match,meters}=nearest(p);
@@ -285,7 +430,8 @@ function findStreet(){
   focusRoad(entry,p);msg.textContent=entry?'Nærmeste navngivne vej er '+entry.name+' (ca. '+meters+' m). Kontrollér selv vejvalget.':'Ingen navngiven vej fundet inden for 350 m.';return
  }
  if(/https?:|^\d{2}[.,]/i.test(val)){msg.textContent='Indsæt breddegrad og længdegrad, fx 55.232, 11.737. Korte Maps-links indeholder ikke koordinater.';return}
- if(!loaded){msg.textContent='Hent de fem kommuners veje først.';return}
+ if(!loaded){msg.textContent='Hent veje og adresser først.';return}
+ if(extraSearch(val,$('district').value,msg))return;
  let parts=val.toLowerCase().replace(/kommune/g,'').split(/[ ,]+/).map(clean).filter(Boolean),f=$('district').value;
  lastResults=directory.filter(d=>(!f||d.district===f)&&parts.every(w=>d.norm.includes(w)));
  lastResults.sort((a,b)=>Number(clean(b.name)===clean(val))-Number(clean(a.name)===clean(val))||Number(b.norm.startsWith(parts[0]))-Number(a.norm.startsWith(parts[0])));
@@ -295,9 +441,10 @@ function findStreet(){
 function drawStreets(v,edit,interactive){
  let [x,y]=v.inv([0,0]),[u,w]=v.inv([1340,1070]),out='',selected='',labels=[],boxes=[],seen=new Set(),span=s.span/s.zoom;
  let background='<rect width="1340" height="1070" fill="#f8f2e8" '+(interactive?'data-title="'+esc(s.area)+'"':'')+'/>';
- let eligible=ways.filter(a=>a.box[0]<=u&&a.box[1]<=w&&a.box[2]>=x&&a.box[3]>=y&&(a.id===s.streetId||span<=7500||/motorway|trunk|primary|secondary|tertiary/.test(a.kind)));
+ const selectedRoad=a=>s.route?(s.area===all||a.district===s.area)&&a.refs.split(/[;,]/).some(v=>routeKey(v.trim())===s.route):a.id===s.streetId;
+ let eligible=ways.filter(a=>a.box[0]<=u&&a.box[1]<=w&&a.box[2]>=x&&a.box[3]>=y&&(selectedRoad(a)||span<=7500||/motorway|trunk|primary|secondary|tertiary/.test(a.kind)));
  for(let a of eligible){
-  let hot=s.high&&s.streetId===a.id,big=/motorway|trunk|primary|secondary|tertiary/.test(a.kind);
+  let hot=s.high&&selectedRoad(a),big=/motorway|trunk|primary|secondary|tertiary/.test(a.kind);
   let d='',prev=null,anchor=null,best=1e9;
   for(let point of a.pts){
    let [A,B]=v.at(point).map(Math.round);
@@ -318,48 +465,61 @@ function drawStreets(v,edit,interactive){
   if(boxes.length>=13||boxes.some(([j,k,h])=>Math.abs(a-j)<r+h&&Math.abs(b-k)<61)||s.icon!=='Ingen'&&Math.abs(a-s.m[0])<r+45&&Math.abs(b-s.m[1])<75)continue;
   boxes.push([a,b,r]);captions+=txt(a,b-10,name,25,600,'#363330','pointer-events="none" text-anchor="middle" stroke="#fcf9f4" stroke-width="6" paint-order="stroke"',280)
  }
+ if(s.privacy==='Omtrentlig placering')background+='<rect x="478.57" y="343.57" width="382.86" height="382.86" fill="#F58B1B" fill-opacity=".26" stroke="#F58B1B" stroke-width="6"/>';
  return background+'<g stroke-linecap="round" stroke-linejoin="round">'+out+selected+'</g>'+captions
 }
 function roadControls(){
- $('streetSearch').oninput=()=>{let t=$('streetSearch').value;if(t.length>1&&!/^[\d\s]|https?:/i.test(t))findStreet();else $('matches').innerHTML=''};
+ $('streetSearch').oninput=()=>{let t=$('streetSearch').value;if(t.length>1&&!/^(rute\s*|[eom]\s*)\d+$/i.test(t)&&!/^[\d\s]|https?:/i.test(t))findStreet();else $('matches').innerHTML=''};
  $('streetSearch').onkeydown=e=>{if(e.key==='Enter')findStreet()};
  $('district').onchange=findStreet;$('findStreet').onclick=findStreet;
- $('matches').onclick=e=>{let b=e.target.closest('[data-row]');if(!b)return;let entry=lastResults[b.dataset.row];$('streetSearch').value=entry.name;focusRoad(entry);$('searchMsg').textContent=entry.items.length+' vejstykker med dette navn i '+entry.district+' Kommune.'};
- $('overviewBtn').onclick=()=>{record();s.focus=null;s.streetId='';s.area=all;s.zoom=1;s.icon='Ingen';s.title='Syd- og Vestsjælland';s.legend='Udvalgte kommunegrænser · 2014';s.points=[];sync()};
+ $('matches').onclick=e=>{let b=e.target.closest('[data-row]');if(!b)return;let entry=lastResults[b.dataset.row];$('streetSearch').value=entry.name;openResult(entry)};
+ $('overviewBtn').onclick=()=>{record();s.focus=null;s.route='';s.streetId='';s.road='-1';s.tag='';s.area=all;s.zoom=1;s.note='';s.icon='Ingen';s.title='Syd- og Vestsjælland';s.legend='Udvalgte kommunegrænser · 2014';s.points=[];$('searchMsg').textContent='';$('streetSearch').value='';sync()};
  $('saveDb').onclick=()=>save(new Blob([packEditor(raw)],{type:'text/html'}),'offline.html');
- if(loaded)unpack(loaded)
+ if(loaded){unpack(loaded);if(pack)$('saveDb').hidden=true}
 }
 function convert(name,list){
- return list.filter(a=>a.tags?.highway&&a.tags.area!=='yes'&&a.geometry?.length>1&&a.geometry.every(p=>Number.isFinite(p?.lat)&&Number.isFinite(p?.lon))).map(a=>[name,a.tags.name||a.tags.ref||'',a.tags.highway,a.geometry.flatMap(p=>[Math.round((p.lon-11)*63600),Math.round((56-p.lat)*111320)])])
+ return list.filter(a=>a.tags?.highway&&a.tags.area!=='yes'&&a.geometry?.length>1&&a.geometry.every(p=>Number.isFinite(p?.lat)&&Number.isFinite(p?.lon))).map(a=>[name,a.tags.name||a.tags.ref||'',a.tags.highway,a.geometry.flatMap(p=>[Math.round((p.lon-11)*63600),Math.round((56-p.lat)*111320)]),a.tags.ref||""])
 }
 function packEditor(h){
  if(!loaded||pack)return h;
  let db=JSON.stringify(loaded).replaceAll('<','\\u003c').replaceAll('>','\\u003e');
- return h.replace('/*DB*/null/*ENDDB*/',()=>db).replace(/\/\*DOWNLOAD\*\/[\s\S]*?\/\*ENDDOWNLOAD\*\//,'').replace('Hent veje til alle fem kommuner','Veje indbygget')
+ return h.replace('/*DB*/null/*ENDDB*/',()=>db).replace(/\/\*DOWNLOAD\*\/[\s\S]*?\/\*ENDDOWNLOAD\*\//,'').replace('Hent veje og adresser','Veje og adresser indbygget')
 }
 /*DOWNLOAD*/
-let cacheRows={};
+const cacheRows={},cacheHouses={};
+async function requestArea(name,clause){
+ const query='[out:json][timeout:120];area["admin_level"="7"]["name"="'+name+' Kommune"](54.8,10.8,55.7,12.7)->.a;'+clause;
+ let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),145000);
+ try{
+  let res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:query}),signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!res.ok)throw Error('Overpass svarede '+res.status);
+  let data=await res.json();if(data.remark||!data.elements?.length)throw Error('Ufuldstændigt svar for '+name);
+  return data.elements
+ }finally{clearTimeout(timer)}
+}
 async function getRoads(){
- let button=$('getdb'),hint=$('dbstatus');button.disabled=true;
+ let button=$('getdb'),hint=$('dbstatus');button.disabled=true;$('saveDb').hidden=true;
  try{
  for(let name of keys){
- if(cacheRows[name])continue;
- hint.textContent='Henter '+name+' · '+(keys.indexOf(name)+1)+' af 5. Lad siden stå åben.';
- let query='[out:json][timeout:120];area["admin_level"="7"]["name"="'+name+' Kommune"](54.8,10.8,55.7,12.7)->.a;(way(area.a)[highway][name];way(area.a)[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian)(_link)?$"];);out tags geom;';
- let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),145000),data;
- try{
- let response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:query}),signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
- if(!response.ok)throw Error('Overpass svarede '+response.status);
- data=await response.json()
- }finally{clearTimeout(timer)}
- if(data.remark||!data.elements?.length)throw Error('Ufuldstændigt svar for '+name);
- cacheRows[name]=convert(name,data.elements);
- if(cacheRows[name].length<100){delete cacheRows[name];throw Error('For få vejstykker i '+name)}
+  if(cacheRows[name])continue;
+  hint.textContent='Henter veje · '+name+' · '+(keys.indexOf(name)+1)+' af 5';
+  let rows=convert(name,await requestArea(name,'(way(area.a)[highway][name];way(area.a)[highway][ref];way(area.a)[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian)(_link)?$"];);out tags geom;'));
+  if(rows.length<100)throw Error('For få vejstykker i '+name);
+  cacheRows[name]=rows
  }
- loaded={date:new Date().toISOString().slice(0,10),rows:keys.flatMap(n=>cacheRows[n])};
- unpack(loaded);$('dbstatus').textContent+=' · Gem offlineversionen for at undgå ny hentning.';sync();if($('streetSearch').value)findStreet()
- }catch(e){hint.textContent='Kunne ikke hente alle områder. '+e.message+'. Vent lidt og prøv igen. Allerede hentede kommuner bevares, mens siden er åben.';button.textContent='Prøv igen'}
- finally{button.disabled=false}
+ loaded={date:new Date().toISOString().slice(0,10),rows:keys.flatMap(n=>cacheRows[n]),houses:[]};unpack(loaded);button.hidden=false;$('saveDb').hidden=true;
+ for(let name of keys){
+  if(cacheHouses[name])continue;
+  hint.textContent='Henter husnumre · '+name+' · '+(keys.indexOf(name)+1)+' af 5';
+  let homes=convertHomes(name,await requestArea(name,'nwr(area.a)["addr:housenumber"]["addr:street"];out body center;'));
+  if(!homes.length)throw Error('Ingen adresser i '+name);
+  cacheHouses[name]=homes
+ }
+ loaded.houses=keys.flatMap(n=>cacheHouses[n]);unpack(loaded);sync();if($('streetSearch').value)findStreet()
+ }catch(e){
+ if(loaded){loaded.houses=keys.flatMap(n=>cacheHouses[n]||[]);unpack(loaded);button.hidden=false;$('saveDb').hidden=true}
+ hint.textContent=(loaded?'Vejene er klar. Adresser er kun hentet for '+Object.keys(cacheHouses).length+' af 5 kommuner. ':'')+e.message+'. Vent lidt og prøv igen.';button.textContent='Fortsæt hentning'
+ }finally{button.disabled=false}
 }
 $('getdb').onclick=getRoads;
 /*ENDDOWNLOAD*/
@@ -411,20 +571,24 @@ function interactiveReader(){
 }
 function readerPage(){
  const svg=draw(false,false,true);
- return '<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(s.title)+'</title><style>*{box-sizing:border-box}body{background:#fcf9f4;color:#231f20;font:14px system-ui;margin:0}svg{display:block;user-select:none}body>svg{max-width:min(100%,calc(100vh - 106px));margin:auto}nav{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid #dcd4c8}nav[hidden]{display:none}button{background:white;border:1px solid #dcd4c8;border-radius:6px;color:inherit;font:600 14px system-ui;min-width:40px;height:40px;cursor:pointer}button:enabled:hover,button:focus-visible{background:#ffdfb6}button:disabled{opacity:.42}#percent{width:53px;text-align:center}#reset{margin-left:auto}#result{padding:0 12px 10px;margin:0;line-height:1.35;overflow-wrap:anywhere}#drawing text{pointer-events:none}[data-title]{cursor:pointer}[data-title]:focus-visible,.lit{outline:none;filter:brightness(.91)}path[data-title]:not([fill="none"]):hover,path.lit:not([fill="none"]){fill:#ffcf95}path[fill="none"][data-title]:hover,path[fill="none"].lit{stroke:#d45500;stroke-width:6px}#drawing path[data-title]{vector-effect:non-scaling-stroke}#drawing path[data-title][stroke-width="10"]{stroke-width:5px}#drawing path[data-title][stroke-width="2.6"]{stroke-width:1.75px}#drawing g[fill-rule] path{stroke-width:1px}@media print{nav,#result{display:none}}</style><body>'+svg+'<nav id="nav" hidden><button id="out" aria-label="Zoom ud">−</button><span id="percent"></span><button id="in" aria-label="Zoom ind">+</button><button id="reset">Nulstil</button></nav><p id="result" aria-live="polite">'+(demo()?'Fiktivt kort':'Tryk på kortet for at se et navn. Zoom ind for at flytte kortet.')+'</p><script>('+interactiveReader.toString()+')()<\/script></body></html>'
+ return '<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(publicState(s).title||'Kort')+'</title><style>*{box-sizing:border-box}body{background:#fcf9f4;color:#231f20;font:14px system-ui;margin:0}svg{display:block;user-select:none}body>svg{max-width:min(100%,calc((100vh - 106px) * '+(1408/(topY+1205))+'));margin:auto}nav{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid #dcd4c8}nav[hidden]{display:none}button{background:white;border:1px solid #dcd4c8;border-radius:6px;color:inherit;font:600 14px system-ui;min-width:40px;height:40px;cursor:pointer}button:enabled:hover,button:focus-visible{background:#ffdfb6}button:disabled{opacity:.42}#percent{width:53px;text-align:center}#reset{margin-left:auto}#result:empty{display:none}#result{padding:0 12px 10px;margin:0;line-height:1.35;overflow-wrap:anywhere}#drawing text{pointer-events:none}[data-title]{cursor:pointer}[data-title]:focus-visible,.lit{outline:none;filter:brightness(.91)}path[data-title]:not([fill="none"]):hover,path.lit:not([fill="none"]){fill:#ffcf95}path[fill="none"][data-title]:hover,path[fill="none"].lit{stroke:#d45500;stroke-width:6px}#drawing path[data-title]{vector-effect:non-scaling-stroke}#drawing path[data-title][stroke-width="10"]{stroke-width:5px}#drawing path[data-title][stroke-width="2.6"]{stroke-width:1.75px}#drawing g[fill-rule] path{stroke-width:1px}@media print{nav,#result{display:none}}</style><body>'+svg+'<nav id="nav" hidden><button id="out" aria-label="Zoom ud">−</button><span id="percent"></span><button id="in" aria-label="Zoom ind">+</button><button id="reset">Nulstil</button></nav><p id="result" aria-live="polite">'+(demo()?'Fiktivt kort':!s.guide?'':'Tryk på kortet for at se et navn. Zoom ind for at flytte kortet.')+'</p><script>('+interactiveReader.toString()+')()<\/script></body></html>'
 }
 function readerFrame(){
- return '<iframe title="'+esc(s.title||'Interaktivt kort')+'" sandbox="allow-scripts" style="border:0;display:block;width:100%;aspect-ratio:1/1.18;box-sizing:content-box;padding:0;min-height:320px" srcdoc="'+esc(readerPage())+'"></iframe>'
+ const page=readerPage();
+ return '<iframe title="'+esc(publicState(s).title||'Interaktivt kort')+'" sandbox="allow-scripts" style="border:0;display:block;width:100%;aspect-ratio:1408/'+(topY+1205+255)+';box-sizing:content-box;padding:0;min-height:320px" srcdoc="'+esc(page)+'"></iframe>'
 }
 
 
 function prepare(){
+if($('format').options)$('format').options[2].disabled=restricted();
+if(restricted()&&$('format').selectedIndex===2)$('format').selectedIndex=3;
 let i=$('format').selectedIndex,g=draw(),editor=i===2?editorHTML():'';
 let src=i===2?editor:'<!doctype html><meta charset="utf-8"><body style="margin:0">'+g;
 $('code').value=i===3?readerFrame():i===0?g:'<iframe title="Kortværk" sandbox="'+(i===2?'allow-scripts allow-downloads':'')+'" style="border:0;width:100%;display:block;'+(i===2?'height:1100px':'aspect-ratio:1408/'+(topY+1205))+'" srcdoc="'+esc(src)+'"></iframe>';
 $('info').textContent=['Ren SVG uden script. Indsæt i et HTML-felt, der tillader SVG.','Kræver tilladelse til iframe og srcdoc. Ingen scripts.','Alle kontroller og data følger med. Kræver iframe, srcdoc og lokale scripts. Ændringer gælder kun den åbne visning.','Læserkort med zoom og klik. Kræver iframe, srcdoc og tilladelse til scripts.'][i]+' · '+Math.ceil(new Blob([$('code').value]).size/1024)+' kB';
 $('copy').textContent='Kopiér kode'}
-$('try').onclick=()=>{$('preview').innerHTML=readerFrame();$('testDialog').showModal()};
+$('guidePreview').onchange=()=>{record();s.guide=$('guidePreview').checked;sync();$('preview').innerHTML=readerFrame()};
+$('try').onclick=()=>{$('guidePreview').checked=s.guide;$('preview').innerHTML=readerFrame();$('testDialog').showModal()};
 $('finish').onclick=()=>$('testDialog').close();
 $('downloadReader').onclick=()=>save(new Blob([readerPage()],{type:'text/html'}),'laeser.html');
 $('export').onclick=()=>{$('format').selectedIndex=3;prepare();$('modal').showModal();$('code').select()};
@@ -434,8 +598,8 @@ function save(blob,ext){let a=document.createElement('a');a.href=URL.createObjec
 const svgBlob=()=>new Blob([draw()],{type:'image/svg+xml;charset=utf-8'});
 $('svg').onclick=()=>save(svgBlob(),'svg');
 async function bitmap(pdf){
- let img=new Image(),cv=document.createElement('canvas');cv.width=2816;cv.height=2810;
- img.src=URL.createObjectURL(new Blob([draw(false,true).replace('width="100%"','width="2816" height="2810"').replace('display:block;width:100%;height:auto','display:block')],{type:'image/svg+xml'}));
+ let img=new Image(),cv=document.createElement('canvas');const drawing=draw(false,true),height=Number(drawing.match(/viewBox="0 0 1408 (\d+)"/)[1])*2,printH=(510.24*height/2816).toFixed(2);cv.width=2816;cv.height=height;
+ img.src=URL.createObjectURL(new Blob([drawing.replace('width="100%"','width="2816" height="'+height+'"').replace('display:block;width:100%;height:auto','display:block')],{type:'image/svg+xml'}));
  try{await img.decode();cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
  if(!pdf){cv.toBlob(b=>save(b,'png'));return}
  let jpg=new Uint8Array(await (await new Promise(r=>cv.toBlob(r,'image/jpeg',.98))).arrayBuffer());
@@ -443,9 +607,9 @@ async function bitmap(pdf){
  function add(t){parts.push(t);len+=t.length}
  function obj(t){offsets.push(len);add(offsets.length+' 0 obj\n'+t+'\nendobj\n')}
  add('%PDF-1.4\n');obj('<< /Type /Catalog /Pages 2 0 R >>');obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
- obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 510.24 509.15] /Resources << /XObject << /K 5 0 R >> >> /Contents 4 0 R >>');
- let op='q 510.24 0 0 509.15 0 0 cm /K Do Q\n';obj('<< /Length '+op.length+' >>\nstream\n'+op+'endstream');
- offsets.push(len);add('5 0 obj\n<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /Width 2816 /Height 2810 /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n');
+ obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 510.24 '+printH+'] /Resources << /XObject << /K 5 0 R >> >> /Contents 4 0 R >>');
+ let op='q 510.24 0 0 '+printH+' 0 0 cm /K Do Q\n';obj('<< /Length '+op.length+' >>\nstream\n'+op+'endstream');
+ offsets.push(len);add('5 0 obj\n<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /Width 2816 /Height '+height+' /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n');
  let start=len;add('xref\n0 6\n0000000000 65535 f \n'+offsets.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');
  save(new Blob(parts,{type:'application/pdf'}),'pdf')
  }catch(e){$('status').textContent='Kunne ikke danne billedet. Gem SVG i stedet.'}finally{URL.revokeObjectURL(img.src)}
